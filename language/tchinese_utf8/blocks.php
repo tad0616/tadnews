@@ -2,10 +2,7 @@
 //global
 require_once __DIR__ . '/global.php';
 xoops_loadLanguage('blocks', 'system');
-define('_MB_TADNEWS_CONTENT_BLOCK_EDIT_BITEM1', '一橫列放幾則新聞');
 
-define('_MB_TADNEWS_RE_EDIT_BITEM0', '列出回應數');
-define('_MB_TADNEWS_RE_EDIT_BITEM1', '秀出回應內容長度');
 
 define('_MB_TADNEWS_CATE_NEWS_EDIT_BITEM0', '選擇要秀出的類別');
 define('_MB_TADNEWS_CATE_NEWS_EDIT_BITEM1', '列出文章數');
@@ -14,12 +11,10 @@ define('_MB_TADNEWS_CATE_NEWS_EDIT_BITEM3', '是否秀出分隔線？');
 
 define('_MB_TADNEWS_NP_EDIT_BITEM0', '秀出電子報數');
 define('_MB_TADNEWS_FOCUS_EDIT_BITEM0', '請選擇要秀出的新聞');
-define('_MB_TADNEWS_NO', '否');
 
 define('_MB_TADNEWS_NEWS_TITLE', '文章標題');
 define('_MB_TADNEWS_NEWS_CATE', '所屬分類');
 define('_MB_TADNEWS_COUNTER', '點閱數');
-define('_MB_TADNEWS_SHOW_ALL', '全文');
 
 define('_MB_TADNEWS_SUBMIT', '送出');
 define('_MB_TADNEWS_TITLE', '電子報：');
@@ -83,7 +78,6 @@ define('_MB_TADNEWS_MARQUEE_DIRECTION_DOWN', '↓');
 define('_MB_TADNEWS_MARQUEE_DIRECTION_DESC', '「上下」的速度約 5000 左右；「左右」的速度約 15000 左右（高度也要調整為 height:1rem;）');
 define('_MB_TADNEWS_MARQUEE_DURATION', '速度（數字越大越慢）');
 define('_MB_TADNEWS_MARQUEE_CSS', 'CSS設定（可不設）');
-define('_MB_TADNEWS_MARQUEE_CSS_DEFAULT', '目前CSS預設值：');
 define('_MB_TADNEWS_MARQUEE_ITEM_CSS', '跑馬燈內容項目的CSS設定');
 
 define('_MB_TADNEWS_LIST_TEMPLATE_NOTE', '（在表格條列模式無作用）');
@@ -95,7 +89,6 @@ define('_MB_TADNEWS_PAGE_EDIT_BITEM2', '文字大小');
 
 define('_MB_TADNEWS_COVERED_OPT1', '一個橫列放幾篇文章？');
 define('_MB_TADNEWS_COVERED_OPT2', '共幾個橫列？');
-define('_MB_TADNEWS_AJAX_ERROR', '無法載入資料。');
 define('_MB_TADNEWS_PAGE_BG_COLOR', '選擇標題底色');
 define('_MB_TADNEWS_PAGE_FONT_COLOR', '選擇標題顏色');
 define('_MB_TADNEWS_PAGE_SUB_CATE', '是否列出底下分類？');

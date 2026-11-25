@@ -1,20 +1,16 @@
 <?php
 xoops_loadLanguage('modinfo_common', 'tadtools');
 
-define('_MI_TADNEWS_ADMIN_HOME', 'Home');
-define('_MI_TADNEWS_ADMIN_HOME_DESC', 'Back to Home');
 
 define('_MI_TADNEWS_NAME', 'Tad News');
 define('_MI_TADNEWS_DESC', 'An easy to use News module');
 define('_MI_TADNEWS_WEB', 'Tad E-learn Site');
 define('_MI_TADNEWS_ADMENU1', 'Admin');
 define('_MI_TADNEWS_ADMENU2', 'Post');
-define('_MI_TADNEWS_ADMENU3', 'Categories');
 define('_MI_TADNEWS_ADMENU4', 'Data Transfer');
 define('_MI_TADNEWS_ADMENU5', 'Newspaper');
 define('_MI_TADNEWS_ADMENU7', 'Customized Page');
 define('_MI_TADNEWS_ADMENU8', 'Tags');
-define('_MI_TADNEWS_ADMENU9', 'Customized Page Categories');
 define('_MI_TADNEWS_NEWSPAPER', 'Newspaper List');
 define('_MI_TADNEWS_ARCHIVE', 'Archive');
 
@@ -79,8 +75,6 @@ define('_MI_TADNEWS_BDESC11', 'List news in a table');
 define('_MI_TADNEWS_SUMMARY_LENGTHS', 'News summary lengths');
 define('_MI_TADNEWS_SUMMARY_LENGTHS_DESC', 'News summary lengths');
 
-define('_MI_TADNEWS_BNAME12', 'QR Code');
-define('_MI_TADNEWS_BDESC12', 'QR Code for mobile device');
 
 define('_MI_TADNEWS_BNAME13', 'Slider News');
 define('_MI_TADNEWS_BDESC13', 'Slider News');
@@ -90,11 +84,7 @@ define('_MI_TADNEWS_BDESC14', 'Responsive Slider News');
 define('_MI_COVER_PIC_CSS', 'The default CSS of the cover image');
 define('_MI_COVER_PIC_CSS_DESC', 'The default CSS of the cover image in the article');
 
-define('_MI_TADNEWS_EDITOR', 'Select editor');
-define('_MI_TADNEWS_EDITOR_DESC', 'elRTE can be used in mobile device.');
 
-define('_MI_TADNEWS_FANCYBOX_SPEED', 'Fancybox2 play speed');
-define('_MI_TADNEWS_FANCYBOX_SPEED_DESC', 'Default speed is 5000 (5 secends), 0 = unable auto play.');
 
 define('_MI_TADNEWS_MARQUEE', 'News marquee');
 define('_MI_TADNEWS_MARQUEE_DESC', 'News marquee');

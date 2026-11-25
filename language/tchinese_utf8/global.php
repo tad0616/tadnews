@@ -11,7 +11,6 @@ define('_TADNEWS_NEWS_UNABLE', '草稿');
 define('_TADNEWS_NEWS_NEED_PASSWD', '本文為加密文章，請輸入密碼觀看：');
 define('_TADNEWS_SUBMIT', '送出');
 define('_TADNEWS_NO_TITLE', '無標題');
-define('_TADNEWS_SURE_DEL', '確定要刪除此資料？');
 define('_TADNEWS_SHOW_AUTHOR_NEWS', '僅秀出指定作者文章：');
 define('_TADNEWS_SHOW_CATE_NEWS', '僅秀出指定分類文章：');
 define('_TADNEWS_MOVE_TO', '搬移');

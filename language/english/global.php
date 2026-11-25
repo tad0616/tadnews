@@ -11,7 +11,6 @@ define('_TADNEWS_NEWS_UNABLE', 'Draft');
 define('_TADNEWS_NEWS_NEED_PASSWD', 'Password Required:');
 define('_TADNEWS_SUBMIT', 'Submit');
 define('_TADNEWS_NO_TITLE', 'No Title');
-define('_TADNEWS_SURE_DEL', 'Delete this data?');
 define('_TADNEWS_SHOW_AUTHOR_NEWS', 'Show news of selected author:');
 define('_TADNEWS_SHOW_CATE_NEWS', 'Show news of selected category:');
 define('_TADNEWS_MOVE_TO', 'Move to');

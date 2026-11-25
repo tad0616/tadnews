@@ -2,12 +2,10 @@
 xoops_loadLanguage('main', 'tadtools');
 require_once __DIR__ . '/global.php';
 
-define('_MD_TADNEWS_TO_MOD', '回模組首頁');
 define('_MD_TADNEWS_TO_ADMIN', '管理介面');
 define('_MD_TADNEWS_MY', '我的文章');
 define('_MD_TADNEWS_HIDDEN', '文章不存在');
 define('_MD_TADNEWS_ALL_CATE', '所有分類');
-define('_MD_TADNEWS_FILES', '附檔');
 define('_MD_TADNEWS_POSTER', '發佈者');
 define('_MD_TADNEWS_FOR', '：');
 define('_MD_TADNEWS_NEWS_PIC', '上傳文章封面圖');
@@ -38,7 +36,6 @@ define('_MD_TADNEWS_NEWS_CATE', '文章分類');
 define('_MD_TADNEWS_NEWS_ENABLE', '公開或草稿');
 define('_MD_TADNEWS_NEWS_ENABLE_OK', '公開');
 define('_MD_TADNEWS_NEWS_FILES', '上傳附檔：');
-define('_MD_TADNEWS_MON', '月');
 define('_MD_TADNEWS_NEWS_HAVE_READ', '需簽收群組');
 
 //archive.php
@@ -73,7 +70,6 @@ define('_MD_TADNEWS_NEWSPIC_FLOAT', '圖片框位置');
 define('_MD_TADNEWS_NEWSPIC_FLOAT_LEFT', '靠左文繞圖');
 define('_MD_TADNEWS_NEWSPIC_FLOAT_RIGHT', '靠右文繞圖');
 define('_MD_TADNEWS_NEWSPIC_FLOAT_NONE', '不文繞圖');
-define('_MD_TADNEWS_NEWSPIC_MDRGIN', '外邊界');
 define('_MD_TADNEWS_NEWSPIC', '封面圖的重複方式');
 define('_MD_TADNEWS_NEWSPIC_NO_REPEAT', '不重複');
 define('_MD_TADNEWS_NEWSPIC_REPEAT', '重複');
@@ -116,25 +112,14 @@ define('_MD_TADNEWS_TAB_TITLE2', '標題');
 
 //cate.php
 define('_MD_TADNEWS_ADD_CATE', '建立文章分類');
-define('_MD_TADNEWS_ADD_PAGE_CATE', '建立自定頁面分類');
 define('_MD_TADNEWS_PARENT_CATE', '放在此分類底下：');
 define('_MD_TADNEWS_CATE_TITLE', '分類名稱');
 define('_MD_TADNEWS_CAN_READ_CATE_GROUP', '可<span style="color: blue;">讀文章</span>群組');
 define('_MD_TADNEWS_CAN_POST_CATE_GROUP', '可<span style="color: red;">發文章</span>群組');
-define('_MD_TADNEWS_CAN_READ_CATE_GROUP_TXT', '不選=全部可讀');
 define('_MD_TADNEWS_CAN_POST_CATE_GROUP_TXT', '不選=僅站長可發');
-define('_MD_TADNEWS_DB_UPDATE_ERROR1', '無法更新tad_news_cate資料');
-define('_MD_TADNEWS_DB_DEL_ERROR1', '無法刪除tad_news_cate資料');
-define('_MD_TADNEWS_CATE_COUNTER', '文章數');
-define('_MD_TADNEWS_CAN_READ_CATE_GROUP_S', '可讀取群組');
-define('_MD_TADNEWS_CAN_POST_CATE_GROUP_S', '可管理群組');
-define('_MD_TADNEWS_NO', '否（自訂頁面的用法，搭配區塊使用）');
 define('_MD_TADNEWS_CATE_PIC', '分類圖片');
-define('_MD_TADNEWS_CHANGE_TO_NEWS', '轉為新聞分類');
-define('_MD_TADNEWS_CHANGE_TO_PAGE', '轉為自訂頁面分類');
 define('_MD_TADNEWS_CATE_SHOW_TITLE', '顯示文章標題');
 define('_MD_TADNEWS_CATE_SHOW_TOOL', '顯示模組工具');
-define('_MD_TADNEWS_CATE_SHOW_COMM', '使用評論功能');
 define('_MD_TADNEWS_CATE_SHOW_NAV', '使用上下頁鈕');
 define('_MD_TADNEWS_CATE_SHOW_PATH', '顯示頁面路徑');
 

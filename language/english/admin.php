@@ -6,32 +6,23 @@ require_once __DIR__ . '/global.php';
 
 define('_MA_TADNEWS_SAVE_CATE', 'Save');
 define('_MA_TADNEWS_FUNCTION', 'Function');
-define('_MA_TADNEWS_MOVE', 'Move');
-define('_MA_TADNEWS_ADD', 'Post');
 define('_MA_TADNEWS_NEWS_TITLE', 'Title');
-define('_MA_TADNEWS_NEWS_PASSWD', 'Password');
 define('_MA_TADNEWS_CAN_READ_NEWS_GROUP', 'Available Groups');
 define('_MA_TADNEWS_NEWS_CATE', 'Category');
-define('_MA_TADNEWS_CHECK_ALL', 'Check all');
 define('_MA_TADNEWS_NO_NEWS', 'This category is no article.');
 define('_MA_TADNEWS_ALL_NEWS', 'All articles');
 
 //cate.php
 define('_MA_TADNEWS_ADD_CATE', 'Add Category');
-define('_MA_TADNEWS_ADD_PAGE_CATE', 'Add Customized Page Category');
 define('_MA_TADNEWS_PARENT_CATE', 'Parent Category:');
 define('_MA_TADNEWS_CATE_TITLE', 'Title');
 define('_MA_TADNEWS_CAN_READ_CATE_GROUP', 'Available groups to <span style="color:blue">read</span> this category');
 define('_MA_TADNEWS_CAN_POST_CATE_GROUP', 'Available groups to <span style="color:red">post</span> news in this category.');
-define('_MA_TADNEWS_CAN_READ_CATE_GROUP_TXT', 'None selected = All Free');
 define('_MA_TADNEWS_CAN_POST_CATE_GROUP_TXT', 'None selected = Administrator Only');
-define('_MA_TADNEWS_DB_UPDATE_ERROR1', 'Failed to update data of tad_news_cate');
-define('_MA_TADNEWS_DB_DEL_ERROR1', 'Can\'t delete tad_news_cate\'s news');
 define('_MA_TADNEWS_CATE_COUNTER', 'Total: ');
 define('_MA_TADNEWS_ONLY_ROOT', 'Administrator');
 define('_MA_TADNEWS_CAN_READ_CATE_GROUP_S', 'Read');
 define('_MA_TADNEWS_CAN_POST_CATE_GROUP_S', 'Post');
-define('_MA_TADNEWS_NO', 'No (for customized pages with blocks.)');
 define('_MA_TADNEWS_CATE_PIC', 'Icon');
 define('_MA_TADNEWS_CHANGE_TO_NEWS', 'Set as News category');
 define('_MA_TADNEWS_CHANGE_TO_PAGE', 'Set as customized pages category');
@@ -52,7 +43,6 @@ define('_MA_TADNEWS_NP_OPTION', 'Select a title');
 define('_MA_TADNEWS_NP_CREATE', 'Create a new title');
 define('_MA_TADNEWS_NP_TITLE', 'Title');
 define('_MA_TADNEWS_NP_DATE', 'Date');
-define('_MA_TADNEWS_NP_NUMBER', 'Numbers');
 define('_MA_TADNEWS_NP_NUMBER_INPUT', 'No. %s ');
 define('_MA_TADNEWS_NP_STEP1', '[Step 1] Select or create a new title');
 define('_MA_TADNEWS_NP_STEP2', '[Step 2] Select the News into newspaper');
@@ -63,7 +53,6 @@ define('_MA_TADNEWS_NP_CONTENT_HEAD_DESC', '<p>Displayed on top of newspaper inc
 <p>{N}->"Number."</p>
 <p>{T}→"Newspaper Title"</p>
 <p>{D}->"Publish Date"</p>');
-define('_MA_TADNEWS_NP_CONTENT', 'Content');
 define('_MA_TADNEWS_NP_CONTENT_FOOT', 'Footer');
 define('_MA_TADNEWS_NP_CONTENT_FOOT_DESC', 'Keep empty and click "Next" for default Header or Footer');
 define('_MA_TADNEWS_NP_TITLE_L', '(');
@@ -90,9 +79,6 @@ define('_MA_TADNEWS_NP_SUB_TITLE', 'Newspaper title: ');
 define('_MA_TADNEWS_NO_EMAIL', 'There are no e-mail, go to <a href="newspaper.php?op=newspaper_email&nps_sn=%s"> Email Management </a> manually import Email.');
 
 //page
-define('_MA_TADNEWS_CATE_SHOW_TITLE', 'Show News Title');
-define('_MA_TADNEWS_CATE_SHOW_TOOL', 'Show Module Toolbar');
-define('_MA_TADNEWS_CATE_SHOW_NAV', 'Show Navigation Button');
 
 //tag.php
 define('_MA_TADNEWS_TAG_TITLE', 'Tag');

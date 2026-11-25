@@ -1,20 +1,16 @@
 <?php
 xoops_loadLanguage('modinfo_common', 'tadtools');
 
-define('_MI_TADNEWS_ADMIN_HOME', '首頁');
-define('_MI_TADNEWS_ADMIN_HOME_DESC', '回首頁');
 
 define('_MI_TADNEWS_NAME', '本站消息');
 define('_MI_TADNEWS_DESC', '一個容易使用的新聞模組');
 define('_MI_TADNEWS_WEB', 'Tad 教材網');
 define('_MI_TADNEWS_ADMENU1', '文章管理');
 define('_MI_TADNEWS_ADMENU2', '發佈文章');
-define('_MI_TADNEWS_ADMENU3', '分類管理');
 define('_MI_TADNEWS_ADMENU4', '資料轉移');
 define('_MI_TADNEWS_ADMENU5', '電子報管理');
 define('_MI_TADNEWS_ADMENU7', '自訂頁面');
 define('_MI_TADNEWS_ADMENU8', '標籤管理');
-define('_MI_TADNEWS_ADMENU9', '自訂頁面分類');
 define('_MI_TADNEWS_NEWSPAPER', '電子報列表');
 define('_MI_TADNEWS_ARCHIVE', '分月文章');
 
@@ -79,8 +75,6 @@ define('_MI_TADNEWS_BDESC11', '表格佈告欄式');
 define('_MI_TADNEWS_SUMMARY_LENGTHS', '摘要長度');
 define('_MI_TADNEWS_SUMMARY_LENGTHS_DESC', '選用條列式呈現新聞時，要秀出的摘要字數');
 
-define('_MI_TADNEWS_BNAME12', 'QR Code');
-define('_MI_TADNEWS_BDESC12', '產生連到手持裝置頁面的QR Code條碼');
 
 define('_MI_TADNEWS_BNAME13', '滑動新聞');
 define('_MI_TADNEWS_BDESC13', '以文章封面圖為底的滑動新聞');
@@ -90,11 +84,7 @@ define('_MI_TADNEWS_BDESC14', '以文章封面圖為底的滑動新聞（可視�
 define('_MI_COVER_PIC_CSS', '內文封面圖的CSS預設值');
 define('_MI_COVER_PIC_CSS_DESC', '將封面圖插入內文時的外觀CSS預設值');
 
-define('_MI_TADNEWS_EDITOR', '請選擇欲使用的編輯器');
-define('_MI_TADNEWS_EDITOR_DESC', 'elRTE 可用於手機等行動裝置，CKEditor則不行');
 
-define('_MI_TADNEWS_FANCYBOX_SPEED', '設定附檔的自動播放速度');
-define('_MI_TADNEWS_FANCYBOX_SPEED_DESC', '預設為 5000（5秒）自動播放，設成 0 即不自動播放。');
 
 define('_MI_TADNEWS_MARQUEE', '跑馬燈區塊');
 define('_MI_TADNEWS_MARQUEE_DESC', '相當於條列新聞做成跑馬燈之意');

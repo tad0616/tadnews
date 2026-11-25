@@ -2,10 +2,7 @@
 
 require_once __DIR__ . '/global.php';
 xoops_loadLanguage('blocks', 'system');
-define('_MB_TADNEWS_CONTENT_BLOCK_EDIT_BITEM1', 'How many columns in a row?');
 
-define('_MB_TADNEWS_RE_EDIT_BITEM0', 'Numbers');
-define('_MB_TADNEWS_RE_EDIT_BITEM1', 'Length');
 
 define('_MB_TADNEWS_CATE_NEWS_EDIT_BITEM0', 'Category');
 define('_MB_TADNEWS_CATE_NEWS_EDIT_BITEM1', 'Numbers');
@@ -14,12 +11,10 @@ define('_MB_TADNEWS_CATE_NEWS_EDIT_BITEM3', 'Show underline?');
 
 define('_MB_TADNEWS_NP_EDIT_BITEM0', 'Numbers of Newspaper');
 define('_MB_TADNEWS_FOCUS_EDIT_BITEM0', 'Select the News');
-define('_MB_TADNEWS_NO', 'No');
 
 define('_MB_TADNEWS_NEWS_TITLE', 'Title');
 define('_MB_TADNEWS_NEWS_CATE', 'Category');
 define('_MB_TADNEWS_COUNTER', 'Count');
-define('_MB_TADNEWS_SHOW_ALL', 'Full Content');
 
 define('_MB_TADNEWS_SUBMIT', 'Submit');
 define('_MB_TADNEWS_TITLE', 'Newspaper:');
@@ -50,7 +45,6 @@ define('_MB_TADNEWS_LIST_CONTENT_BLOCK_EDIT_BITEM5', 'CSS of thumbnail');
 
 define('_MB_TADNEWS_TABLE_CONTENT_BLOCK_EDIT_BITEM0', 'List news numbers?');
 define('_MB_TADNEWS_TABLE_CONTENT_BLOCK_EDIT_BITEM1', 'Use page button?');
-define('_MB_TADNEWS_TABLE_CONTENT_BLOCK_COL_SET', 'Cell');
 define('_MB_TADNEWS_TABLE_CONTENT_SHOW_CELL_1', 'News Date');
 define('_MB_TADNEWS_TABLE_CONTENT_SHOW_CELL_2', 'News Title');
 define('_MB_TADNEWS_TABLE_CONTENT_SHOW_CELL_3', 'Author');
@@ -79,7 +73,6 @@ define('_MB_TADNEWS_MARQUEE_DIRECTION_DOWN', 'Down');
 define('_MB_TADNEWS_MARQUEE_DIRECTION_DESC', '');
 define('_MB_TADNEWS_MARQUEE_DURATION', 'Duration');
 define('_MB_TADNEWS_MARQUEE_CSS', 'Marquee CSS Style');
-define('_MB_TADNEWS_MARQUEE_CSS_DEFAULT', 'Default CSS:');
 define('_MB_TADNEWS_MARQUEE_ITEM_CSS', 'Marquee item CSS Style');
 
 define('_MB_TADNEWS_LIST_TEMPLATE_NOTE', ' (disable in table mode))');
@@ -91,7 +84,6 @@ define('_MB_TADNEWS_PAGE_EDIT_BITEM2', 'Font size:');
 
 define('_MB_TADNEWS_COVERED_OPT1', 'How many columns in a row?');
 define('_MB_TADNEWS_COVERED_OPT2', 'How many rows?');
-define('_MB_TADNEWS_AJAX_ERROR', 'Unable to load data.');
 define('_MB_TADNEWS_PAGE_BG_COLOR', 'Select title background color');
 define('_MB_TADNEWS_PAGE_FONT_COLOR', 'Select title color');
 define('_MB_TADNEWS_PAGE_SUB_CATE', 'Do you want to list the sub-categories?');

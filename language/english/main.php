@@ -2,12 +2,10 @@
 xoops_loadLanguage('main', 'tadtools');
 require_once __DIR__ . '/global.php';
 
-define('_MD_TADNEWS_TO_MOD', 'Back to Module');
 define('_MD_TADNEWS_TO_ADMIN', 'Admin');
 define('_MD_TADNEWS_MY', 'My News');
 define('_MD_TADNEWS_HIDDEN', 'The article doesn\'t exist.');
 define('_MD_TADNEWS_ALL_CATE', 'All Categories');
-define('_MD_TADNEWS_FILES', 'Attachments');
 define('_MD_TADNEWS_POSTER', 'Poster');
 define('_MD_TADNEWS_FOR', ': ');
 define('_MD_TADNEWS_NEWS_PIC', 'Upload news cover image');
@@ -39,7 +37,6 @@ define('_MD_TADNEWS_NEWS_ENABLE', 'Save as');
 define('_MD_TADNEWS_NEWS_ENABLE_OK', 'Public');
 
 define('_MD_TADNEWS_NEWS_FILES', 'Upload files:');
-define('_MD_TADNEWS_MON', '(Month)');
 define('_MD_TADNEWS_NEWS_HAVE_READ', 'Must read Groups');
 
 //archive.php
@@ -74,7 +71,6 @@ define('_MD_TADNEWS_NEWSPIC_FLOAT', 'Float');
 define('_MD_TADNEWS_NEWSPIC_FLOAT_LEFT', 'Left');
 define('_MD_TADNEWS_NEWSPIC_FLOAT_RIGHT', 'Right');
 define('_MD_TADNEWS_NEWSPIC_FLOAT_NONE', 'None');
-define('_MD_TADNEWS_NEWSPIC_MDRGIN', 'Wargin:');
 define('_MD_TADNEWS_NEWSPIC', 'Image repeat:');
 define('_MD_TADNEWS_NEWSPIC_NO_REPEAT', 'No-Repeat');
 define('_MD_TADNEWS_NEWSPIC_REPEAT', 'Repeat');
@@ -119,25 +115,14 @@ define('_MD_TADNEWS_TAB_TITLE2', 'title');
 
 //cate.php
 define('_MD_TADNEWS_ADD_CATE', 'Add Category');
-define('_MD_TADNEWS_ADD_PAGE_CATE', 'Add Customized Page Category');
 define('_MD_TADNEWS_PARENT_CATE', 'Parent Category:');
 define('_MD_TADNEWS_CATE_TITLE', 'Title');
 define('_MD_TADNEWS_CAN_READ_CATE_GROUP', 'Available groups to <span style="color:blue">read</span> this category');
 define('_MD_TADNEWS_CAN_POST_CATE_GROUP', 'Available groups to <span style="color:red">post</span> news in this category.');
-define('_MD_TADNEWS_CAN_READ_CATE_GROUP_TXT', 'None selected = All Free');
 define('_MD_TADNEWS_CAN_POST_CATE_GROUP_TXT', 'None selected = Administrator Only');
-define('_MD_TADNEWS_DB_UPDATE_ERROR1', 'Failed to update data of tad_news_cate');
-define('_MD_TADNEWS_DB_DEL_ERROR1', 'Can\'t delete tad_news_cate\'s news');
-define('_MD_TADNEWS_CATE_COUNTER', 'Total: ');
-define('_MD_TADNEWS_CAN_READ_CATE_GROUP_S', 'Read');
-define('_MD_TADNEWS_CAN_POST_CATE_GROUP_S', 'Post');
-define('_MD_TADNEWS_NO', 'No (for customized pages with blocks.)');
 define('_MD_TADNEWS_CATE_PIC', 'Icon');
-define('_MD_TADNEWS_CHANGE_TO_NEWS', 'Set as News category');
-define('_MD_TADNEWS_CHANGE_TO_PAGE', 'Set as customized pages category');
 define('_MD_TADNEWS_CATE_SHOW_TITLE', 'Show News Title');
 define('_MD_TADNEWS_CATE_SHOW_TOOL', 'Show Module Toolbar');
-define('_MD_TADNEWS_CATE_SHOW_COMM', 'Comments Available');
 define('_MD_TADNEWS_CATE_SHOW_NAV', 'Show Navigation Button');
 define('_MD_TADNEWS_CATE_SHOW_PATH', 'Show breadcrumbs');
 
