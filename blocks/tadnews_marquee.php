@@ -86,6 +86,10 @@ function tadnews_marquee($options)
 //區塊編輯函式
 function tadnews_marquee_edit($options)
 {
+    if (!defined('_MB_TADNEWS_MARQUEE_PAUSE_POS_LEFT')) {
+        xoops_loadLanguage('blocks', 'tadnews');
+    }
+
     $option = Tools::block_news_cate($options[1]);
 
     $left = 'left' === $options[2] ? 'checked' : '';
