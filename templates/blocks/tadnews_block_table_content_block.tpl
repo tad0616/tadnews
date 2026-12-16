@@ -1,3 +1,4 @@
+<div class="mod-tadnews-block">
 <script type="text/javascript">
     $(document).ready(function(){
             view_content<{$block.randStr}>(0);
@@ -54,4 +55,5 @@
 
 <div id="msg_results<{$block.randStr}>">
     <{$smarty.const._MB_TADNEWS_LOADING}>
+</div>
 </div>

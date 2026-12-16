@@ -12,6 +12,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (分類新聞區塊)
 function tadnews_cate_news($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     //$block=list_block_cate_news($options[0],$options[1],$options[2],$options[3],$options[4],$options[5]);
     global $xoTheme;
 
@@ -46,6 +47,7 @@ function tadnews_cate_news($options)
 //區塊編輯函式
 function tadnews_cate_news_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $option = Tools::block_news_cate($options[0]);
 
     $form = "

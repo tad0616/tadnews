@@ -102,7 +102,8 @@ switch ($op) {
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tadnews_adm', $tadnews_adm);
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
-$xoTheme->addStylesheet('modules/tadnews/css/module.css');
+$mod_css_v = @filemtime(XOOPS_ROOT_PATH . '/modules/tadnews/css/module.css') ?: 1;
+$xoTheme->addStylesheet("modules/tadnews/css/module.css?v={$mod_css_v}");
 if ($xoopsModuleConfig['use_table_shadow']) {
     $xoTheme->addStylesheet('modules/tadnews/css/module2.css');
 }

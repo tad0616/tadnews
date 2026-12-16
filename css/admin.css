@@ -1,213 +1,349 @@
 @charset "UTF-8";
-/**
- * MyLinks module
- *
- * You may not change or alter any portion of this comment or credits
- * of supporting developers from this source code or any supporting source code
- * which is considered copyrighted (c) material of the original comment or credit authors.
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- *
- * @copyright:: XOOPS Project (https://xoops.org)
- * @license::   http://www.fsf.org/copyleft/gpl.html GNU public license
- * @package::   mylinks
- * @since::     2.5.0
- * @author:     kris <http://www.xoofoo.org>
- * @version::   $Id $
-**/
-#Slideshow_Title {
-  font-size:             20px;
-  color:                 #393e41;
-  height:                50px;
-  border-bottom:         1px solid #393e41;
-  margin-bottom:         5px;
-  line-height:           50px;
-  background-position:   left top;
-  background-repeat:     no-repeat;
-  /*text-shadow: 0 1px 0 #eee,
-         0 2px 0 #e9e9e9,
-         0 3px 0 #ddd,
-         0 4px 0 #d9d9d9,
-         0 5px 0 #ccc,
-         0 6px 1px rgba(0,0,0,.1),
-         0 0 5px rgba(0,0,0,.1),
-         0 1px 3px rgba(0,0,0,.3),
-         0 3px 5px rgba(0,0,0,.2),
-         0 5px 10px rgba(0,0,0,.35),
-         0 10px 10px rgba(0,0,0,.2);*/
-}
-.Slideshow_MediumTitle {
-  font-size:             14px;
-  color:                 #393e41;
-  /*text-shadow: 0 1px 0 #eee,
-         0 2px 0 #e9e9e9,
-         0 3px 0 #ddd,
-         0 4px 0 #d9d9d9,
-         0 5px 0 #ccc,
-         0 6px 1px rgba(0,0,0,.1),
-         0 0 5px rgba(0,0,0,.1),
-         0 1px 3px rgba(0,0,0,.3),
-         0 3px 5px rgba(0,0,0,.2),
-         0 5px 10px rgba(0,0,0,.35),
-         0 10px 10px rgba(0,0,0,.2);*/
-}
-/* Index page */
-#Slideshow_Index {
-    float:                 left;
-    padding:               0 0 0 60px;
-    background-image:      url(../images/admin/index.png);
-    background-position:   left top;
-    background-repeat:     no-repeat;
-}
-/* Help page */
-#Slideshow_Help {
-    float:                 left;
-    padding:               0 0 0 60px;
-    background-image:      url(../images/admin/help.png);
-    background-position:   left top;
-    background-repeat:     no-repeat;
-}
-/* About page */
-#Slideshow_About {
-    float:                 left;
-    padding:               0 0 0 60px;
-    background-image:      url(../images/admin/about.png);
-    background-position:   left top;
-    background-repeat:     no-repeat;
-}
-#about fieldset {
-    margin:                10px;
-    padding:               5px;
-}
-#about legend {
-    margin:                0 5px;
-    padding:               0 5px 8px 5px;
-}
-#about label, #about text {
-    display:               block;
-    float:                 left;
-    margin-bottom:         12px;
-}
-#about label {
-    text-align:            right;
-    width:                 200px;
-    padding-right:         20px;
-}
-#about br {  clear:                 both;}
-#about .txtchangelog { height:350px; overflow:auto;}
 
-fieldset p { margin-bottom: .5em;}
+/* 保留關於頁更新日誌捲動區 */
+.txtchangelog {
+    height: 350px;
+    overflow: auto;
+}
 
-#myid {}
+/* ==========================================================================
+   TadNews 後台介面（modern-clean + 青黛深藍 WCAG AAA 高對比配色）
+   所有規則限定在 .mod-tadnews-admin 內，不影響 XOOPS 全站後台樣式
+   ========================================================================== */
+.mod-tadnews-admin {
+    --mod-primary: #0a3d91;
+    --mod-primary-hover: #08306f;
+    --mod-panel-bg: #f8f9fa;
+    --mod-surface: #ffffff;
+    --mod-border: #dce3ec;
+    --mod-text: #1f2937;
+    --mod-muted: #4d4d4d;
+    --mod-success: #0f5132;
+    --mod-success-hover: #0a3b24;
+    --mod-warning: #ffc107;
+    --mod-warning-hover: #e0a800;
+    --mod-danger: #8b0000;
+    --mod-danger-hover: #6b0000;
+    --mod-info-bg: #eef4fb;
+    --mod-info-text: #0a3d91;
 
-/* Buttons style */
-.xo-buttons a, .xo-buttons button{
-    display:block-inline;
-    margin:0 5px 0 0;
-    background: #e4e4e5 url('../images/admin/bg_button.gif') repeat-x;
-    border:1px solid #d6d6d6;
-    border-top:1px solid #dedede;
-    border-left:1px solid #dedede;
-    font-family:"Lucida Grande", Tahoma, Arial, Verdana, sans-serif;
-    font-size:100%;
-    line-height:110%;
-    text-decoration:none;
-    font-weight:bold;
-    color:#454545;
-    cursor:pointer;
-    padding:3px 8px 4px 5px; /* Links */
+    color: var(--mod-text);
+    padding-block: 0.5rem 1.5rem;
 }
-.xo-buttons a:hover, .xo-buttons button:hover {
-    border:1px solid #ccc;
-    border-top:1px solid #d6d6d6;
-    border-left:1px solid #d6d6d6;
-}
-.xo-buttons button{
-    width:auto;
-    overflow:visible;
-    padding:3px 8px 4px 5px; /* IE6 */
-}
-.xo-buttons button[type]{
-    padding:3px 5px 4px 5px; /* Firefox */
-    line-height:15px; /* Safari */
-}
-*:first-child+html button[type]{
-    padding:3px 8px 4px 5px; /* IE7 */
-}
-.xo-buttons button img, .xo-buttons a img{
-    margin:0 3px -3px 0 !important;
-    padding:0;
-    border:none;
-    width:16px;
-    height:16px;
-}
-.ui-corner-all { -moz-border-radius: 5px; -webkit-border-radius: 5px; }
-/* Buttons style */
 
-/* align */
-.floatright{ float:right; margin:0; padding:2px; border:0; }
-.floatleft{ float:left; margin:0; padding:2px; border:0; }
-.aligncenter{ text-align:center; margin:0; padding:2px; border:0; }
-/* align */
-
-/* label */
-.label{font-size: 1em; color: #2F5376; font-weight: bold;}
-
-/* label */
-
-/* menu */
-div.rmmenuicon{
-    margin: 3px;
-    font-family: Tahoma, Arial, Helvetica;
-    text-align: center;
+/* 頁首標題與快捷動作列（無多餘底線與外框） */
+.mod-tadnews-admin .mod-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
 }
-div.rmmenuicon a {
-    display: block; float: left;
-    height: 75px !important;
-    height: 75px;
-    width: 75px !important;
-    width: 75px;
-    vertical-align: middle;
-    text-decoration : none;
-    border: 1px solid #CCCCCC;
-    padding: 2px 5px 1px 5px;
-    margin: 3px;
-    color: #666666;
 
-    background-color: #f0f0f0;
-    -moz-border-radius: 6px;
-    -webkit-border-radius: 6px;
-    -khtml-border-radius: 6px;
-     border-radius: 6px;
+.mod-tadnews-admin .mod-page-title {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--mod-primary);
+    line-height: 1.35;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
 
-
-}
-div.rmmenuicon img { margin-top: 8px; margin-bottom: 8px; }
-div.rmmenuicon a span {
-    font-size: 0.8em;
-    font-weight: bold;
-    display: block;
-}
-div.rmmenuicon a:hover{
-    background-color: #FFF6C1;
-    border: 1px solid #FF9900;
-    color: #1E90FF;
-}
-div.rmmenuicon a:hover span{
+.mod-tadnews-admin .mod-page-title a {
+    color: inherit;
     text-decoration: none;
 }
 
-div.CPbigTitle{
-    font-size: 0.8em;
-    color: #606060;
-    background: no-repeat left top;
-    font-weight: bold;
-    height: 30px;
-    vertical-align: middle;
-    padding: 5px 0 0 40px;
-    border-bottom: 1px solid #393e41;
+.mod-tadnews-admin .mod-page-title a:hover {
+    text-decoration: underline;
 }
-/* menu */
 
-.txtchangelog { height:350px; overflow:auto;}
+.mod-tadnews-admin .mod-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 淺色無外框圓角面板（側欄、篩選、表單、批次操作共用） */
+.mod-tadnews-admin .mod-panel,
+.mod-tadnews-admin .mod-side-panel {
+    background-color: var(--mod-panel-bg);
+    border: none;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.mod-tadnews-admin .mod-side-tree {
+    max-height: 360px;
+    overflow: auto;
+    margin-bottom: 0.75rem;
+}
+
+.mod-tadnews-admin .mod-cate-info {
+    background-color: var(--mod-info-bg);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    color: var(--mod-text);
+}
+
+.mod-tadnews-admin .mod-cate-info-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.mod-tadnews-admin .mod-cate-info-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mod-info-text);
+}
+
+.mod-tadnews-admin .mod-cate-info-title a {
+    color: var(--mod-info-text);
+    text-decoration: none;
+}
+
+.mod-tadnews-admin .mod-cate-info-title a:hover {
+    text-decoration: underline;
+}
+
+.mod-tadnews-admin .mod-cate-meta {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.925rem;
+    color: var(--mod-muted);
+}
+
+.mod-tadnews-admin .mod-cate-meta li {
+    line-height: 1.75;
+}
+
+/* 響應式清爽資料表（去外框、去直向格線，保留柔和橫線） */
+.mod-tadnews-admin .mod-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+    border-radius: 0.5rem;
+}
+
+.mod-tadnews-admin .mod-table-wrap:focus-visible {
+    outline: 3px solid var(--mod-primary);
+    outline-offset: 2px;
+}
+
+.mod-tadnews-admin .mod-table,
+.mod-tadnews-admin .table.mod-table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: collapse;
+    box-shadow: none;
+    border: none;
+    background-color: var(--mod-surface);
+}
+
+.mod-tadnews-admin .mod-table thead th {
+    background-color: var(--mod-panel-bg);
+    color: var(--mod-primary);
+    font-weight: 700;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 2px solid var(--mod-border);
+    padding: 0.75rem 0.75rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.mod-tadnews-admin .mod-table tbody td {
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid var(--mod-border);
+    padding: 0.75rem 0.75rem;
+    vertical-align: middle;
+}
+
+.mod-tadnews-admin .mod-table tbody tr:hover {
+    background-color: #f3f6fb;
+}
+
+.mod-tadnews-admin .mod-table tbody tr.mod-row-edit,
+.mod-tadnews-admin .mod-table tbody tr.mod-row-edit:hover {
+    background-color: var(--mod-info-bg);
+}
+
+.mod-tadnews-admin .mod-meta-muted {
+    color: var(--mod-muted);
+    font-size: 0.875rem;
+}
+
+.mod-tadnews-admin .mod-meta-muted a {
+    color: var(--mod-primary);
+}
+
+.mod-tadnews-admin .mod-actions-cell {
+    white-space: nowrap;
+}
+
+.mod-tadnews-admin .mod-actions-cell .btn + .btn,
+.mod-tadnews-admin .mod-actions-cell .btn + form,
+.mod-tadnews-admin .mod-actions-cell form + .btn {
+    margin-left: 0.25rem;
+}
+
+/* Bootstrap-Table 清爽覆蓋（去外框與直向格線） */
+.mod-tadnews-admin .bootstrap-table .fixed-table-container {
+    border: none;
+}
+
+.mod-tadnews-admin .bootstrap-table .fixed-table-container .table th,
+.mod-tadnews-admin .bootstrap-table .fixed-table-container .table td {
+    border-left: none;
+    border-right: none;
+}
+
+/* 按鈕無障礙 44x44 觸控目標、垂直水平置中與 WCAG AAA 高對比配色 */
+.mod-tadnews-admin .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.45rem 0.9rem;
+    line-height: 1.25;
+    font-weight: 500;
+    border-radius: 0.425rem;
+    text-decoration: none;
+}
+
+.mod-tadnews-admin .btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.mod-tadnews-admin .btn-primary,
+.mod-tadnews-admin a.btn-primary {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-admin .btn-primary:hover,
+.mod-tadnews-admin a.btn-primary:hover {
+    background-color: var(--mod-primary-hover);
+    border-color: var(--mod-primary-hover);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-admin .btn-success,
+.mod-tadnews-admin a.btn-success {
+    background-color: var(--mod-success);
+    border-color: var(--mod-success);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-admin .btn-success:hover,
+.mod-tadnews-admin a.btn-success:hover {
+    background-color: var(--mod-success-hover);
+    border-color: var(--mod-success-hover);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-admin .btn-danger,
+.mod-tadnews-admin a.btn-danger {
+    background-color: var(--mod-danger);
+    border-color: var(--mod-danger);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-admin .btn-danger:hover,
+.mod-tadnews-admin a.btn-danger:hover {
+    background-color: var(--mod-danger-hover);
+    border-color: var(--mod-danger-hover);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-admin .btn-warning,
+.mod-tadnews-admin a.btn-warning {
+    background-color: var(--mod-warning);
+    border-color: var(--mod-warning);
+    color: #1a1a1a !important;
+}
+
+.mod-tadnews-admin .btn-warning:hover,
+.mod-tadnews-admin a.btn-warning:hover {
+    background-color: var(--mod-warning-hover);
+    border-color: var(--mod-warning-hover);
+    color: #1a1a1a !important;
+}
+
+.mod-tadnews-admin .btn-info,
+.mod-tadnews-admin a.btn-info,
+.mod-tadnews-admin .btn-outline-dark,
+.mod-tadnews-admin a.btn-outline-dark {
+    background-color: var(--mod-info-bg);
+    border-color: var(--mod-primary);
+    color: var(--mod-primary) !important;
+}
+
+.mod-tadnews-admin .btn-info:hover,
+.mod-tadnews-admin a.btn-info:hover,
+.mod-tadnews-admin .btn-outline-dark:hover,
+.mod-tadnews-admin a.btn-outline-dark:hover {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-admin .btn:focus-visible,
+.mod-tadnews-admin .form-control:focus-visible,
+.mod-tadnews-admin .form-select:focus-visible {
+    outline: 3px solid var(--mod-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* 狀態徽章（AAA 高對比） */
+.mod-tadnews-admin .mod-badge-ok {
+    background-color: var(--mod-success);
+    color: #ffffff;
+}
+
+.mod-tadnews-admin .mod-badge-err {
+    background-color: var(--mod-danger);
+    color: #ffffff;
+}
+
+.mod-tadnews-admin .mod-badge-primary {
+    background-color: var(--mod-primary);
+    color: #ffffff;
+}
+
+.mod-tadnews-admin .mod-hint {
+    background-color: var(--mod-info-bg);
+    color: var(--mod-info-text);
+    border-radius: 0.425rem;
+    padding: 0.75rem 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.925rem;
+}
+
+.mod-tadnews-admin .mod-empty {
+    background-color: var(--mod-panel-bg);
+    color: var(--mod-muted);
+    border-radius: 0.5rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}

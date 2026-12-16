@@ -13,6 +13,7 @@ if (!class_exists('XoopsModules\Tadtools\MColorPicker')) {
 
 function tadnews_page_menu($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB, $xoTheme;
     $xoTheme->addStylesheet('modules/tadtools/css/vertical_menu.css');
 
@@ -49,6 +50,7 @@ function tadnews_page_menu($options)
 //區塊編輯函式
 function tadnews_page_menu_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $sub_cate = 1 == $options[0] ? 'checked' : '';
     $no_sub_cate = 0 == $options[0] ? 'checked' : '';
     $show_title = 0 != $options[1] ? 'checked' : '';

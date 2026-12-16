@@ -7,6 +7,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (訂閱 / 取消電子報)
 function tadnews_newspaper($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB, $xoopsUser;
 
     $sql = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_news_paper_email') . '`';

@@ -13,6 +13,7 @@ if (!class_exists('XoopsModules\Tadtools\ResponsiveSlides')) {
 //區塊主函式 (自動縮放的滑動新聞)
 function tadnews_slidernews2_show($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB, $xoopsModule, $xoopsUser, $xoopsOption;
 
     if (empty($options[2])) {
@@ -61,6 +62,7 @@ function tadnews_slidernews2_show($options)
 
 function tadnews_slidernews2_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $ResponsiveSlides = 'ResponsiveSlides' === $options[2] ? 'selected' : '';
 
     $block_news_cate = Tools::block_news_cate($options[3]);

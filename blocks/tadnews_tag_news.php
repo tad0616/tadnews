@@ -15,6 +15,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (標籤新聞區塊)
 function tadnews_tag_news($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoTheme;
 
     $tags = Tools::block_news_tags();
@@ -67,6 +68,7 @@ function tadnews_tag_news($options)
 //區塊編輯函式
 function tadnews_tag_news_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $option = Tools::block_news_tags($options[0]);
 
     $MColorPicker = new MColorPicker('.color-picker');

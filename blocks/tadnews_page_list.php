@@ -17,6 +17,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (自訂頁面列表)
 function tadnews_page_list($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB, $xoTheme;
     $xoTheme->addStylesheet('modules/tadtools/css/vertical_menu.css');
 
@@ -54,6 +55,7 @@ function tadnews_page_list($options)
 //區塊編輯函式
 function tadnews_page_list_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $cate = block_get_all_not_news_cate(0, $options[0]);
 
     $sub_cate = 1 == $options[2] ? 'checked' : '';

@@ -1,3 +1,4 @@
+<div class="mod-tadnews-block">
 <{if $block.page|default:false}>
     <{if $block.display_mode==2}>
         <{foreach from=$block.page item=news  name=nn}>
@@ -39,3 +40,4 @@
         </div>
     <{/if}>
 <{/if}>
+</div>

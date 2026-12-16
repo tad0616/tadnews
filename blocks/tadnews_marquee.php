@@ -13,6 +13,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (跑馬燈區塊)
 function tadnews_marquee($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoTheme;
     $ncsn_arr = [];
     if (isset($options[1])) {
@@ -86,6 +87,7 @@ function tadnews_marquee($options)
 //區塊編輯函式
 function tadnews_marquee_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     if (!defined('_MB_TADNEWS_MARQUEE_PAUSE_POS_LEFT')) {
         xoops_loadLanguage('blocks', 'tadnews');
     }

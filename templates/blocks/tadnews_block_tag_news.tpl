@@ -1,3 +1,4 @@
+<div class="mod-tadnews-block">
 <style type="text/css" media="screen">
 
     #<{$block.tag_news_name}>>ul.resp-tabs-list > li{
@@ -48,3 +49,4 @@
     </div>
 </div>
 <div style="clear: both;"></div>
+</div>

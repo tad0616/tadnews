@@ -1,6 +1,7 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadnews\Paper;
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\Utility;
 
 $xoopsOption['template_main'] = 'tadnews_adm_newspaper.tpl';
@@ -110,6 +111,7 @@ switch ($op) {
         exit;
 
     default:
+        BootstrapTable::render(false, false, true);
         Paper::newspaper_set_table($nps_sn);
         break;
 }

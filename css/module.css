@@ -430,3 +430,248 @@ table.table-shadow tr.my th a {
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   TadNews 前台介面（soft-editorial 日系柔和極簡 + 青黛深藍 WCAG AAA 高對比）
+   嚴格限定於 .mod-tadnews-front 命名空間內，不覆蓋全站佈景背景、字體與導覽列
+   ========================================================================== */
+.mod-tadnews-front {
+    --mod-primary: #0a3d91;
+    --mod-primary-hover: #08306f;
+    --mod-panel-bg: #f8f9fa;
+    --mod-soft-bg: #faf9f6;
+    --mod-border: #dce3ec;
+    --mod-muted: #4d4d4d;
+    --mod-success: #0f5132;
+    --mod-success-hover: #0a3b24;
+    --mod-warning: #ffc107;
+    --mod-warning-hover: #e0a800;
+    --mod-danger: #8b0000;
+    --mod-danger-hover: #6b0000;
+    --mod-info-bg: #eef4fb;
+}
+
+.mod-tadnews-front .mod-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.mod-tadnews-front .mod-page-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    color: var(--mod-primary);
+    line-height: 1.35;
+}
+
+.mod-tadnews-front .mod-panel {
+    background-color: var(--mod-soft-bg);
+    border: none;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+/* 清爽列表表格（去外框、去直向格線，保留柔和橫線） */
+.mod-tadnews-front .mod-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+    border-radius: 0.5rem;
+}
+
+.mod-tadnews-front .mod-table-wrap:focus-visible {
+    outline: 3px solid var(--mod-primary);
+    outline-offset: 2px;
+}
+
+.mod-tadnews-front .mod-table,
+.mod-tadnews-front .table.mod-table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: collapse;
+    border: none;
+    box-shadow: none;
+}
+
+.mod-tadnews-front .mod-table thead th {
+    background-color: var(--mod-soft-bg);
+    color: var(--mod-primary);
+    font-weight: 700;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 2px solid var(--mod-border);
+    padding: 0.8rem 0.75rem;
+}
+
+.mod-tadnews-front .mod-table tbody td {
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid var(--mod-border);
+    padding: 0.85rem 0.75rem;
+    vertical-align: middle;
+    line-height: 1.65;
+}
+
+.mod-tadnews-front .mod-table tbody tr:hover {
+    background-color: rgba(10, 61, 145, 0.035);
+}
+
+.mod-tadnews-front .mod-meta-muted {
+    color: var(--mod-muted);
+    font-size: 0.875rem;
+}
+
+.mod-tadnews-front .mod-news-title {
+    font-weight: 600;
+    color: var(--mod-primary);
+    text-decoration: none;
+}
+
+.mod-tadnews-front .mod-news-title:hover {
+    color: var(--mod-primary-hover);
+    text-decoration: underline;
+}
+
+/* 文章／自訂頁面閱讀容器（soft-editorial 柔和極簡） */
+.mod-tadnews-front .mod-article {
+    margin-bottom: 2rem;
+}
+
+.mod-tadnews-front .mod-article-title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    font-weight: 700;
+    color: var(--mod-primary);
+    line-height: 1.4;
+}
+
+.mod-tadnews-front .mod-article-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.mod-tadnews-front .mod-article-title a:hover {
+    text-decoration: underline;
+}
+
+.mod-tadnews-front .mod-article-card {
+    background-color: var(--mod-soft-bg);
+    border: 1px solid var(--mod-border);
+    border-radius: 0.625rem;
+    overflow: hidden;
+}
+
+.mod-tadnews-front .mod-article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--mod-panel-bg);
+    border-bottom: 1px solid var(--mod-border);
+    font-size: 0.9rem;
+    color: var(--mod-muted);
+}
+
+.mod-tadnews-front .mod-article-body {
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    line-height: 1.8;
+    font-weight: 400;
+}
+
+.mod-tadnews-front .mod-article-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+/* 按鈕無障礙 44x44 觸控目標與 AAA 高對比 */
+.mod-tadnews-front .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.45rem 0.95rem;
+    line-height: 1.25;
+    font-weight: 500;
+    border-radius: 0.425rem;
+    text-decoration: none;
+}
+
+.mod-tadnews-front .btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.mod-tadnews-front .btn-primary,
+.mod-tadnews-front a.btn-primary {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-front .btn-primary:hover,
+.mod-tadnews-front a.btn-primary:hover {
+    background-color: var(--mod-primary-hover);
+    border-color: var(--mod-primary-hover);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-front .btn-success,
+.mod-tadnews-front a.btn-success {
+    background-color: var(--mod-success);
+    border-color: var(--mod-success);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-front .btn-danger,
+.mod-tadnews-front a.btn-danger {
+    background-color: var(--mod-danger);
+    border-color: var(--mod-danger);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-front .btn-warning,
+.mod-tadnews-front a.btn-warning {
+    background-color: var(--mod-warning);
+    border-color: var(--mod-warning);
+    color: #1a1a1a !important;
+}
+
+.mod-tadnews-front .btn-outline-dark,
+.mod-tadnews-front a.btn-outline-dark,
+.mod-tadnews-front .btn-outline-info,
+.mod-tadnews-front a.btn-outline-info {
+    background-color: var(--mod-info-bg);
+    border-color: var(--mod-primary);
+    color: var(--mod-primary) !important;
+}
+
+.mod-tadnews-front .btn-outline-dark:hover,
+.mod-tadnews-front a.btn-outline-dark:hover,
+.mod-tadnews-front .btn-outline-info:hover,
+.mod-tadnews-front a.btn-outline-info:hover {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #ffffff !important;
+}
+
+.mod-tadnews-front .btn:focus-visible,
+.mod-tadnews-front .form-control:focus-visible,
+.mod-tadnews-front .form-select:focus-visible {
+    outline: 3px solid var(--mod-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}

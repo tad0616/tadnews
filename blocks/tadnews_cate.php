@@ -8,6 +8,7 @@ if (!class_exists('XoopsModules\Tadtools\Ztree')) {
 //區塊主函式 (顯示所有新聞的類別)
 function tadnews_cate_show($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB;
 
     $cates  = $counter  = [];

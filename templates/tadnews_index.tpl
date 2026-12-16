@@ -1,11 +1,14 @@
-<{$toolbar|default:''}>
-<!--TadNews Start-->
-<div style="margin-bottom: 30px;">
-    <{$path|default:''}>
+<div class="mod-tadnews-front">
+    <{$toolbar|default:''}>
+    <!--TadNews Start-->
+    <{if $path|default:''}>
+        <div class="mb-4">
+            <{$path|default:''}>
+        </div>
+    <{/if}>
+
+    <{include file="$xoops_rootpath/modules/tadnews/templates/op_`$now_op`.tpl"}>
 </div>
-
-<{include file="$xoops_rootpath/modules/tadnews/templates/op_`$now_op`.tpl"}>
-
 
 <script type="text/javascript">
     $(document).ready(function(){

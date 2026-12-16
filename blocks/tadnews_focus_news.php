@@ -12,6 +12,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (焦點新聞)
 function tadnews_focus_news($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
 
     if (empty($options[0])) {
         return '';
@@ -30,6 +31,7 @@ function tadnews_focus_news($options)
 //區塊編輯函式
 function tadnews_focus_news_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB;
     $today = date('Y-m-d H:i:s', xoops_getUserTimestamp(time()));
 

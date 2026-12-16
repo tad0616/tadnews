@@ -26,13 +26,17 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 xoops_cp_header();
 
 // Define Stylesheet and JScript
+$mod_dir    = $xoopsModule->getVar('dirname');
+$mod_css_v  = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/module.css") ?: 1;
+$adm_css_v  = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/admin.css") ?: 1;
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
 $xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$_SESSION['bootstrap']}.css");
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$xoTheme->addStylesheet("modules/{$mod_dir}/css/module.css?v={$mod_css_v}");
 if ($xoopsModuleConfig['use_table_shadow']) {
-    $xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module2.css');
+    $mod_css2_v = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/module2.css") ?: 1;
+    $xoTheme->addStylesheet("modules/{$mod_dir}/css/module2.css?v={$mod_css2_v}");
 }
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
+$xoTheme->addStylesheet("modules/{$mod_dir}/css/admin.css?v={$adm_css_v}");
 //$xoTheme->addScript("browse.php?Frameworks/jquery/jquery.js");
 //$xoTheme->addScript("browse.php?modules/" . $xoopsModule->getVar("dirname") . "/js/admin.js");
 

@@ -1,3 +1,4 @@
+<div class="mod-tadnews-block">
 <style>
     #news_marquee_<{$block.randStr}> {
         overflow: hidden;
@@ -34,3 +35,4 @@
         });
     </script>
 <{/if}>
+</div>

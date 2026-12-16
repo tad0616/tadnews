@@ -1,3 +1,4 @@
+<div class="mod-tadnews-block">
 <{if $block.ztree|default:false}>
   <{$block.ztree|default:''}>
 <{/if}>
@@ -7,3 +8,4 @@
     font-size:<{$block.font_size|default:1rem}>;
   }
 </style>
+</div>

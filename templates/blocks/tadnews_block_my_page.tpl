@@ -1,3 +1,4 @@
+<div class="mod-tadnews-block">
 <{if $block.page|default:false}>
     <div class="panel panel-default card">
         <table class="table table-striped">
@@ -21,3 +22,4 @@
         </table>
     </div>
 <{/if}>
+</div>

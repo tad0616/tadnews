@@ -12,6 +12,7 @@ if (!class_exists('XoopsModules\Tadnews\Tools')) {
 //區塊主函式 (表格式新聞)
 function tadnews_table_content_block_show($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsModule, $xoTheme;
 
     $block['randStr'] = Utility::randStr(8);
@@ -45,6 +46,7 @@ function tadnews_table_content_block_show($options)
 //區塊編輯函式
 function tadnews_table_content_block_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $chked1_0 = ('1' == $options[1]) ? 'checked' : '';
     $chked1_1 = ('0' == $options[1]) ? 'checked' : '';
     $searchbar_0 = ('0' == $options[9]) ? 'checked' : '';

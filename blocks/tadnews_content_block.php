@@ -8,6 +8,7 @@ if (!class_exists('XoopsModules\Tadnews\Tadnews')) {
 //區塊主函式 (本站最新消息)
 function tadnews_content_block_show($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoTheme;
 
     $ncsn_arr = explode(',', $options[7]);
@@ -44,6 +45,7 @@ function tadnews_content_block_show($options)
 //區塊編輯函式
 function tadnews_content_block_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $options4_1 = ('1' == $options[4]) ? 'checked' : '';
     $options4_0 = ('0' == $options[4]) ? 'checked' : '';
 

@@ -1,61 +1,70 @@
 <{if $cate_set_tool|default:false}>
-    <p><{$toolbar|default:''}></p>
+    <div class="mb-3"><{$toolbar|default:''}></div>
 <{/if}>
 
 <{if $cate_set_breadcrumbs=='1'}>
-    <{$breadcrumb|default:''}>
+    <div class="mb-3"><{$breadcrumb|default:''}></div>
 <{/if}>
 
 <{$rating_js|default:''}>
 <{if $page|default:false}>
-
-    <div class="row">
-        <div class="col-md-12">
-        <{foreach from=$page item=news}>
+    <{foreach from=$page item=news}>
+        <article class="mod-article">
             <{if $cate_set_title|default:false}>
-                <h1 style="text-shadow:1px 1px 1px #aaaaaa;">
-                    <{$news.news_title}>
-                </h1>
-                <div class="pull-right float-right float-end" style="border-left: 1px solid #cfcfcf; padding-left:8px;">
-                    <a href="page.php?ncsn=<{$news.ncsn}>"><{$news.cate_name}></a> /
-                    <{$news.post_date}> /
-                    <{$smarty.const._TADNEWS_HOT}>
-                    <{$news.counter}>
+                <div class="mod-page-header">
+                    <h1 class="mod-article-title mb-0"><{$news.news_title}></h1>
+                    <div class="mod-meta-muted">
+                        <a href="page.php?ncsn=<{$news.ncsn}>"><{$news.cate_name}></a> ·
+                        <{$news.post_date}> ·
+                        <{$smarty.const._TADNEWS_HOT}> <{$news.counter}>
+                    </div>
                 </div>
-                <hr>
             <{else}>
-                <h2 class="sr-only visually-hidden"><{$news.news_title}></h2>
+                <h2 class="visually-hidden"><{$news.news_title}></h2>
             <{/if}>
 
-            <div style="margin:10px auto; line-height: 2rem; font-weight:normal;"><{$news.pic}><{$news.content}></div>
-
-            <{$news.files}>
-
-            <div class="text-right text-end">
-            <{$news.fun}>
+            <div class="mod-article-card">
+                <div class="mod-article-body">
+                    <{$news.pic}><{$news.content}>
+                    <div class="clearfix"></div>
+                </div>
             </div>
 
-            <{if $cate_set_nav|default:false}>
-                <div class="row" style="margin:10px;">
-                    <div class="col-md-6 d-grid gap-2">
-                    <{if $news.back_news_link|default:false}>
-                        <a href="<{$news.back_news_link}>" class="btn btn-default btn-outline-info btn-block"><img src="images/left.png" hspace=2 alt="Previous"><{$news.back_news_title}></a>
-                    <{/if}>
-                    </div>
-                    <div class="col-md-6 d-grid gap-2">
-                    <{if $news.next_news_link|default:false}>
-                        <a href="<{$news.next_news_link}>" class="btn btn-default btn-outline-info btn-block"><{$news.next_news_title}><img src="images/right.png" hspace=2 alt="Next"></a>
-                    <{/if}>
-                    </div>
+            <{if $news.files|default:false}>
+                <div class="my-4"><{$news.files}></div>
+            <{/if}>
+
+            <{if $news.fun|default:false}>
+                <div class="text-end my-3">
+                    <{$news.fun}>
                 </div>
             <{/if}>
 
-        <{/foreach}>
-        </div>
-    </div>
+            <{if $cate_set_nav|default:false}>
+                <nav class="mod-article-nav" aria-label="Page navigation">
+                    <div>
+                        <{if $news.back_news_link|default:false}>
+                            <a href="<{$news.back_news_link}>" class="btn btn-outline-dark w-100 justify-content-start">
+                                <img src="images/left.png" alt="Previous" class="me-1">
+                                <span><{$news.back_news_title}></span>
+                            </a>
+                        <{/if}>
+                    </div>
+                    <div>
+                        <{if $news.next_news_link|default:false}>
+                            <a href="<{$news.next_news_link}>" class="btn btn-outline-dark w-100 justify-content-end">
+                                <span><{$news.next_news_title}></span>
+                                <img src="images/right.png" alt="Next" class="ms-1">
+                            </a>
+                        <{/if}>
+                    </div>
+                </nav>
+            <{/if}>
+        </article>
+    <{/foreach}>
 <{else}>
-    <h2 class="sr-only visually-hidden"><{$smarty.const._MD_TADNEWS_HIDDEN}></h2>
+    <h2 class="visually-hidden"><{$smarty.const._MD_TADNEWS_HIDDEN}></h2>
     <div class="alert alert-danger">
-        <p><{$smarty.const._MD_TADNEWS_HIDDEN}></p>
+        <p class="mb-0"><{$smarty.const._MD_TADNEWS_HIDDEN}></p>
     </div>
 <{/if}>

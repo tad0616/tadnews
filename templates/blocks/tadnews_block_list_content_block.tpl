@@ -1,3 +1,4 @@
+<div class="mod-tadnews-block">
 <script type="text/javascript">
     $(document).ready(function(){
         tadnew_list_content<{$block.randStr}>(0);
@@ -52,3 +53,4 @@
     <{include file="$xoops_rootpath/modules/tadnews/templates/blocks/searchbar.tpl"}>
 <{/if}>
 <div id="tadnew_list_content<{$block.randStr}>"><{$smarty.const._MB_TADNEWS_LOADING}></div>
+</div>

@@ -7,6 +7,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (最新回應)
 function tadnews_newspaper_list($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB, $xoopsUser, $xoTheme;
     $xoTheme->addStylesheet('modules/tadtools/css/vertical_menu.css');
 
@@ -33,6 +34,7 @@ function tadnews_newspaper_list($options)
 //區塊編輯函式
 function tadnews_newspaper_list_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $form = "
     <ol class='my-form'>
         <li class='my-row'>

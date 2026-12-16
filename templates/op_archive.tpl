@@ -1,40 +1,50 @@
-<h1 class="my"><{$smarty.const._MD_TADNEWS_ARCHIVE}></h1>
-<div class="row" style="margin-bottom:20px;">
-    <div class="col-sm-3">
-        <div class="input-group">
-            <div class="input-group-prepend input-group-addon">
-                <span class="input-group-text"><{$smarty.const._MD_TADNEWS_ARCHIVE}></span>
+<div class="mod-page-header">
+    <h1 class="mod-page-title"><{$smarty.const._MD_TADNEWS_ARCHIVE}></h1>
+</div>
+
+<div class="mod-panel">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="input-group">
+                <label class="input-group-text" for="select"><{$smarty.const._MD_TADNEWS_ARCHIVE}></label>
+                <select onChange="location.href='archive.php?date='+this.value" class="form-select" id="select">
+                    <option value=""></option>
+                    <{foreach from=$opt item=data}>
+                        <option value="<{$data.value}>" <{$data.selected}>><{$data.text}> (<{$data.count}>)</option>
+                    <{/foreach}>
+                </select>
             </div>
-            <label class="sr-only visually-hidden" for="select">Preference</label>
-            <select onChange="location.href='archive.php?date='+this.value" class="form-control form-select" id="select">
-                <option value=""></option>
-                <{foreach from=$opt item=data}>
-                    <option value="<{$data.value}>" <{$data.selected}>><{$data.text}> (<{$data.count}>)</option>
-                <{/foreach}>
-            </select>
         </div>
     </div>
 </div>
 
-
 <{if $page|default:false}>
-    <div class="panel panel-default card mb-5">
-        <table class="table table-striped table-bordered">
-            <tr><th><{$date_title|default:''}></th></tr>
-            <{foreach from=$page item=news}>
+    <div class="mod-table-wrap mb-5" tabindex="0" role="region" aria-label="<{$date_title|default:''}>">
+        <table class="table table-hover mod-table">
+            <thead>
                 <tr>
-                    <td>
-                        <{$news.post_date}>
-
-                        <{if $news.need_sign|default:false}>
-                            <img src="<{$news.need_sign}>" alt="<{$news.news_title}>" style="margin:3px;">
-                        <{/if}>
-                        <div class="pull-right float-right float-end"><{$news.files}></div>
-                        <a href="index.php?nsn=<{$news.nsn}>"><{$news.news_title}></a>
-                        (<{$news.uid_name}>)
-                    </td>
+                    <th><{$date_title|default:''}></th>
                 </tr>
-            <{/foreach}>
+            </thead>
+            <tbody>
+                <{foreach from=$page item=news}>
+                    <tr>
+                        <td>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <span class="mod-meta-muted me-2"><{$news.post_date}></span>
+                                    <{if $news.need_sign|default:false}>
+                                        <img src="<{$news.need_sign}>" alt="<{$news.news_title}>" style="margin:3px;">
+                                    <{/if}>
+                                    <a href="index.php?nsn=<{$news.nsn}>" class="mod-news-title"><{$news.news_title}></a>
+                                    <span class="mod-meta-muted"> (<{$news.uid_name}>)</span>
+                                </div>
+                                <div><{$news.files}></div>
+                            </div>
+                        </td>
+                    </tr>
+                <{/foreach}>
+            </tbody>
         </table>
     </div>
 <{/if}>

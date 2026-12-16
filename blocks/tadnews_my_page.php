@@ -14,6 +14,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (自選文章)
 function tadnews_my_page($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoTheme;
     if (empty($options[0])) {
         return '';
@@ -34,6 +35,7 @@ function tadnews_my_page($options)
 //區塊編輯函式
 function tadnews_my_page_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB;
 
     $cates = Tools::get_all_news_cate();

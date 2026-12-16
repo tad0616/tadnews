@@ -14,6 +14,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 //區塊主函式 (圖文集區塊)
 function tadnews_covered($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoTheme;
     $Tadnews = new Tadnews();
 
@@ -67,6 +68,7 @@ function tadnews_covered($options)
 //區塊編輯函式
 function tadnews_covered_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $options0_1 = ('1' == $options[0]) ? 'selected' : '';
     $options0_2 = ('2' == $options[0]) ? 'selected' : '';
     $options0_3 = ('3' == $options[0]) ? 'selected' : '';

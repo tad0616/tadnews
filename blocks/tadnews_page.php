@@ -17,6 +17,7 @@ if (!class_exists('XoopsModules\Tadtools\Ztree')) {
 //區塊主函式 (自訂頁面樹狀目錄)
 function tadnews_page($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     global $xoopsDB;
     if (empty($options[0])) {
         $sql        = 'SELECT `ncsn` FROM `' . $xoopsDB->prefix('tad_news_cate') . '` WHERE `not_news`=? AND `of_ncsn`=0 ORDER BY `ncsn` LIMIT 0,1';
@@ -54,6 +55,7 @@ function tadnews_page($options)
 //區塊編輯函式
 function tadnews_page_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $cate = block_get_all_not_news_cate(0, $options[0]);
 
     $form = "

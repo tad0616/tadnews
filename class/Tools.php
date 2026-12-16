@@ -5,6 +5,17 @@ use XoopsModules\Tadtools\Utility;
 
 class Tools
 {
+    /**
+     * 載入區塊專屬輕量樣式（帶 filemtime 破快取，限定 .mod-tadnews-block 命名空間）
+     */
+    public static function add_block_css(): void
+    {
+        if (isset($GLOBALS['xoTheme']) && is_object($GLOBALS['xoTheme'])) {
+            $v = @filemtime(XOOPS_ROOT_PATH . '/modules/tadnews/css/blocks.css') ?: 1;
+            $GLOBALS['xoTheme']->addStylesheet("modules/tadnews/css/blocks.css?v={$v}");
+        }
+    }
+
     public static function get_pages_recursive($ncsn, $padding, $include_subcategories)
     {
         global $xoopsDB;

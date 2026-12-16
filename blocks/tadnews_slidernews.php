@@ -13,6 +13,7 @@ if (!class_exists('XoopsModules\Tadtools\LofSliderNews')) {
 //區塊主函式 (滑動新聞)
 function tadnews_slidernews_show($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $ncsn_arr = explode(',', $options[4]);
 
     $Tadnews = new Tadnews();
@@ -52,6 +53,7 @@ function tadnews_slidernews_show($options)
 //區塊編輯函式
 function tadnews_slidernews_edit($options)
 {
+    \XoopsModules\Tadnews\Tools::add_block_css();
     $block_news_cate = Tools::block_news_cate($options[4]);
 
     $form = "{$block_news_cate['js']}
