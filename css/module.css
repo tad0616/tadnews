@@ -588,6 +588,11 @@ table.table-shadow tr.my th a {
     font-weight: 400;
 }
 
+.mod-tadnews-front .mod-article-body img {
+    max-width: 100%;
+    height: auto !important;
+}
+
 .mod-tadnews-front .mod-article-nav {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

@@ -2210,7 +2210,7 @@ class Tadnews
         //若是頁籤模式
         if (1 == $tab_mode) {
 
-            $tabs_content0                  = Wcag::amend($_POST['tab_content'][0]);
+            $tabs_content0                  = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][0]));
             $tab_data_arr['tab_content'][0] = $tabs_content0;
 
             $tabs_content = "<link rel='stylesheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css' type='text/css'>\n";
@@ -2225,7 +2225,7 @@ class Tadnews
                 $tab_data_arr['tab_title'][$tab_key] = $tab_val;
                 $tab_title_div .= '<li>' . htmlspecialchars((string) $tab_val, ENT_QUOTES, _CHARSET) . '</li>';
 
-                $tab_content_key                       = Wcag::amend($_POST['tab_content'][$tab_key]);
+                $tab_content_key                       = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][$tab_key]));
                 $tab_data_arr['tab_content'][$tab_key] = $tab_content_key;
 
                 $tab_content_div .= "
@@ -2256,7 +2256,7 @@ class Tadnews
             ";
             $news_content = $tabs_content;
         } else {
-            $news_content = Wcag::amend($_POST['news_content']);
+            $news_content = Tools::ensure_responsive_images(Wcag::amend($_POST['news_content']));
         }
         $always_top = (empty($_POST['always_top'])) ? '0' : '1';
         $pic_css    = empty($_POST['pic_css']['use_pic_css']) ? '' : $this->mk_pic_css($_POST['pic_css']);
@@ -2483,7 +2483,7 @@ class Tadnews
         //若是頁籤模式
         if (1 == $_POST['tab_mode']) {
 
-            $tabs_content0                  = Wcag::amend($_POST['tab_content'][0]);
+            $tabs_content0                  = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][0]));
             $tab_data_arr['tab_content'][0] = $tabs_content0;
 
             $tabs_content = "<link rel='stylesheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css' type='text/css'>\n";
@@ -2498,7 +2498,7 @@ class Tadnews
                 $tab_data_arr['tab_title'][$tab_key] = $tab_val;
                 $tab_title_div .= '<li>' . htmlspecialchars((string) $tab_val, ENT_QUOTES, _CHARSET) . '</li>';
 
-                $tab_content_key                       = Wcag::amend($_POST['tab_content'][$tab_key]);
+                $tab_content_key                       = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][$tab_key]));
                 $tab_data_arr['tab_content'][$tab_key] = $tab_content_key;
 
                 $tab_content_div .= "
@@ -2529,7 +2529,7 @@ class Tadnews
             ";
             $news_content = $tabs_content;
         } else {
-            $news_content = Wcag::amend($_POST['news_content']);
+            $news_content = Tools::ensure_responsive_images(Wcag::amend($_POST['news_content']));
         }
 
         $start_day = $_POST['page_mode'] == 'not_news' ? date("Y-m-d H:i:s") : (string) $_POST['start_day'];

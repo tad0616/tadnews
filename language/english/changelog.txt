@@ -3,6 +3,7 @@ TadNews 5.5 (Released 2026-12-16)
 1. Added pause button position setting to the marquee block
 2. Updated minimum requirements to PHP 8.3 and XOOPS 2.5.11
 3. Modernized front-end, admin, and block layouts with WCAG AAA high-contrast styling and responsive design
+4. Automatically add Bootstrap 5 responsive image styling (img-fluid) when publishing or editing articles
 
 TadNews 5.4 (Released 2026-11-25)
 ====================================

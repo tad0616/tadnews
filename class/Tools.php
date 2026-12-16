@@ -16,6 +16,52 @@ class Tools
         }
     }
 
+    /**
+     * 為文章 HTML 內尚未自適應的 <img> 自動補上 Bootstrap 5 的 img-fluid，
+     * 並將行內 style 的固定像素 height 改為 height: auto，避免窄螢幕縮放變形
+     */
+    public static function ensure_responsive_images(?string $html): string
+    {
+        if (null === $html || '' === $html || false === stripos($html, '<img')) {
+            return (string) $html;
+        }
+
+        $result = preg_replace_callback('/<img\b[^>]*>/i', static function (array $matches): string {
+            $tag = $matches[0];
+
+            // 1. 若尚未包含 img-fluid，補上 class="img-fluid"（保留既有 class）
+            if (preg_match('/\bclass\s*=\s*(["\'])(.*?)\1/is', $tag, $clsMatch)) {
+                if (!preg_match('/(?:^|\s)img-fluid(?:\s|$)/i', $clsMatch[2])) {
+                    $newClasses = trim($clsMatch[2] . ' img-fluid');
+                    $tag        = preg_replace(
+                        '/\bclass\s*=\s*(["\'])(.*?)\1/is',
+                        'class=' . $clsMatch[1] . $newClasses . $clsMatch[1],
+                        $tag,
+                        1
+                    );
+                }
+            } else {
+                $tag = preg_replace('/^<img\b/i', '<img class="img-fluid"', $tag, 1);
+            }
+
+            // 2. 將行內 style 的固定絕對單位 height（如 height: 800px）改為 height: auto，避免手機版縱向變形
+            $tag = preg_replace_callback('/\bstyle\s*=\s*(["\'])(.*?)\1/is', static function (array $styleMatch): string {
+                $quote    = $styleMatch[1];
+                $styleVal = preg_replace(
+                    '/(^|;\s*)height\s*:\s*\d+(?:\.\d+)?(?:px|pt|cm|mm|in)\b(\s*!important)?/i',
+                    '$1height: auto',
+                    $styleMatch[2]
+                );
+
+                return 'style=' . $quote . $styleVal . $quote;
+            }, $tag, 1);
+
+            return $tag;
+        }, $html);
+
+        return null === $result ? $html : $result;
+    }
+
     public static function get_pages_recursive($ncsn, $padding, $include_subcategories)
     {
         global $xoopsDB;
