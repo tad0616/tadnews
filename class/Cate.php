@@ -458,12 +458,24 @@ class Cate
         $json = implode(",\n", (Array) $data);
 
         $Ztree = new Ztree($tree_name, $json, 'save_drag.php', 'save_cate_sort.php', 'of_ncsn', 'ncsn');
-        //tadtools 的 Ztree 拖曳 AJAX 不帶 token，在送往本模組兩支儲存程式時補上
+        //在送往本模組兩支儲存程式的 AJAX 補上 token；Ztree 傳的是物件型 data，須依型態分開處理，
+        //直接字串接會把物件轉成 [object Object]，導致 ncsn／sort／of_ncsn 參數全部遺失
         $token     = $GLOBALS['xoopsSecurity']->createToken();
         $token_js  = "<script>
         $.ajaxPrefilter(function(options) {
             if (/(^|\\/)save_(drag|cate_sort)\\.php/.test(options.url) && 'POST' === String(options.type).toUpperCase()) {
-                options.data = (options.data ? options.data + '&' : '') + 'XOOPS_TOKEN_REQUEST=' + encodeURIComponent('{$token}');
+                var token = '{$token}';
+                if (typeof options.data === 'string') {
+                    if (options.data.indexOf('XOOPS_TOKEN_REQUEST=') === -1) {
+                        options.data = options.data ? options.data + '&XOOPS_TOKEN_REQUEST=' + encodeURIComponent(token) : 'XOOPS_TOKEN_REQUEST=' + encodeURIComponent(token);
+                    }
+                } else if (options.data && typeof options.data === 'object' && !(options.data instanceof FormData)) {
+                    if (!('XOOPS_TOKEN_REQUEST' in options.data)) {
+                        options.data.XOOPS_TOKEN_REQUEST = token;
+                    }
+                } else if (!options.data) {
+                    options.data = { XOOPS_TOKEN_REQUEST: token };
+                }
             }
         });
         </script>";
