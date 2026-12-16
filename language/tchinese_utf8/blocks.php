@@ -79,6 +79,14 @@ define('_MB_TADNEWS_MARQUEE_DIRECTION_DESC', '「上下」的速度約 5000 左�
 define('_MB_TADNEWS_MARQUEE_DURATION', '速度（數字越大越慢）');
 define('_MB_TADNEWS_MARQUEE_CSS', 'CSS設定（可不設）');
 define('_MB_TADNEWS_MARQUEE_ITEM_CSS', '跑馬燈內容項目的CSS設定');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS', '暫停按鈕位置');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_LEFT', '左側並排（left）');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_RIGHT', '右側並排（right）');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_TOP', '頂部控制列（top）');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_TOP_LEFT', '左上角（top-left）');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_TOP_RIGHT', '右上角（top-right）');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_BOTTOM_LEFT', '左下角（bottom-left）');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_BOTTOM_RIGHT', '右下角（bottom-right）');
 
 define('_MB_TADNEWS_LIST_TEMPLATE_NOTE', '（在表格條列模式無作用）');
 define('_MB_TADNEWS_LIST_TEMPLATE', '呈現模式');

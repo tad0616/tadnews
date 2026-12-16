@@ -71,6 +71,8 @@ function tadnews_marquee($options)
     $block['speed']              = $speed;
     $block['css']                = empty($options[4]) ? '' : (string) $options[4];
     $block['item_css']           = empty($options[5]) ? '' : (string) $options[5];
+    $allowed_pause_pos           = ['left', 'right', 'top', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
+    $block['pause_btn_pos']      = in_array($options[6] ?? '', $allowed_pause_pos, true) ? $options[6] : 'left';
     $block['randStr']            = Utility::randStr();
     $block['marquee_items_json'] = json_encode($marquee_items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 
@@ -90,6 +92,22 @@ function tadnews_marquee_edit($options)
     $right = 'right' === $options[2] ? 'checked' : '';
     $up = 'up' === $options[2] ? 'checked' : '';
     $down = 'down' === $options[2] ? 'checked' : '';
+
+    $pause_pos_options = [
+        'left'         => _MB_TADNEWS_MARQUEE_PAUSE_POS_LEFT,
+        'right'        => _MB_TADNEWS_MARQUEE_PAUSE_POS_RIGHT,
+        'top'          => _MB_TADNEWS_MARQUEE_PAUSE_POS_TOP,
+        'top-left'     => _MB_TADNEWS_MARQUEE_PAUSE_POS_TOP_LEFT,
+        'top-right'    => _MB_TADNEWS_MARQUEE_PAUSE_POS_TOP_RIGHT,
+        'bottom-left'  => _MB_TADNEWS_MARQUEE_PAUSE_POS_BOTTOM_LEFT,
+        'bottom-right' => _MB_TADNEWS_MARQUEE_PAUSE_POS_BOTTOM_RIGHT,
+    ];
+    $current_pause_pos = array_key_exists($options[6] ?? '', $pause_pos_options) ? $options[6] : 'left';
+    $pause_pos_select = '';
+    foreach ($pause_pos_options as $val => $label) {
+        $selected = ($val === $current_pause_pos) ? ' selected' : '';
+        $pause_pos_select .= "<option value='{$val}'{$selected}>{$label}</option>\n";
+    }
 
     $form = "{$option['js']}
     <ol class='my-form'>
@@ -137,6 +155,14 @@ function tadnews_marquee_edit($options)
                 line-height:1.4;<br>
                 margin:5px;
                 </span>
+            </div>
+        </li>
+        <li class='my-row'>
+            <lable class='my-label'>" . _MB_TADNEWS_MARQUEE_PAUSE_POS . "</lable>
+            <div class='my-content'>
+                <select name='options[6]' class='my-input'>
+                    {$pause_pos_select}
+                </select>
             </div>
         </li>
     </ol>";

@@ -28,7 +28,7 @@
                 gap: 20,
                 pauseOnHover: true,
                 pauseOnFocus: true,
-                pauseButtonPosition: 'left',
+                pauseButtonPosition: '<{$block.pause_btn_pos|default:"left"|escape:"javascript"}>',
                 items: <{$block.marquee_items_json|default:'[]'}>
             });
         });

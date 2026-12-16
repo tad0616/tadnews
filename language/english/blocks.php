@@ -74,6 +74,14 @@ define('_MB_TADNEWS_MARQUEE_DIRECTION_DESC', '');
 define('_MB_TADNEWS_MARQUEE_DURATION', 'Duration');
 define('_MB_TADNEWS_MARQUEE_CSS', 'Marquee CSS Style');
 define('_MB_TADNEWS_MARQUEE_ITEM_CSS', 'Marquee item CSS Style');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS', 'Pause button position');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_LEFT', 'Left inline (left)');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_RIGHT', 'Right inline (right)');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_TOP', 'Top bar (top)');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_TOP_LEFT', 'Top left (top-left)');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_TOP_RIGHT', 'Top right (top-right)');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_BOTTOM_LEFT', 'Bottom left (bottom-left)');
+define('_MB_TADNEWS_MARQUEE_PAUSE_POS_BOTTOM_RIGHT', 'Bottom right (bottom-right)');
 
 define('_MB_TADNEWS_LIST_TEMPLATE_NOTE', ' (disable in table mode))');
 define('_MB_TADNEWS_LIST_TEMPLATE', 'Display type');

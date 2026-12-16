@@ -214,7 +214,7 @@ $modversion['blocks'] = [
         'show_func'   => 'tadnews_marquee',
         'template'    => 'tadnews_block_marquee.tpl',
         'edit_func'   => 'tadnews_marquee_edit',
-        'options'     => '5|0|down|5000||',
+        'options'     => '5|0|down|5000|||left',
     ],
     15 => [
         'file'        => 'tadnews_covered.php',
