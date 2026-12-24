@@ -211,18 +211,18 @@ class ContentFilter
         $body = preg_replace('/-(?=-summary--)/', '&#45;', $body) ?? $body;
 
         //標籤跨行時，TadTools 的 linkify() 會連屬性裡的網址一起轉換；沒有使用 linkify() 的核心，會轉換空白與括號後面的網址、空白後面的電子郵件
-        $pattern = '~((?<=\s)(?:style|srcset)\s*+)?=\s*+("[^"]*+"|\'[^\']*+\')|[\r\n]++~i';
-        $body    = preg_replace_callback($pattern, static function (array $m): string {
-            if (!isset($m[2])) {
+        $body = preg_replace_callback('~=\s*+("[^"]*+"|\'[^\']*+\')|[\r\n]++~', static function (array $m): string {
+            if (!isset($m[1])) {
                 return ' '; //屬性之間的換行
             }
-            $value = strtr($m[2], ["\r\n" => '&#10;', "\r" => '&#10;', "\n" => '&#10;']);
-            $value = preg_replace('~(?<=\s)([^\s@]++)@~', '$1&#64;', $value) ?? $value;
-            if ('' === $m[1]) {
-                $value = preg_replace(['~(?<=[\s({])(https?|s?ftp|file|custom):(?=//)~i', '~(?<=[\s({])(www)\.~i'], ['$1&#58;', '$1&#46;'], $value) ?? $value;
-            }
+            $value = strtr($m[1], ["\r\n" => '&#10;', "\r" => '&#10;', "\n" => '&#10;']);
+            $rules = [
+                '~(?<=[\s({])(https?|s?ftp|file|custom):(?=//)~i' => '$1&#58;',
+                '~(?<=[\s({])(www)\.~i'                          => '$1&#46;',
+                '~(?<=\s)([^\s@]++)@~'                           => '$1&#64;',
+            ];
 
-            return rtrim($m[1]) . "={$value}";
+            return '=' . (preg_replace(array_keys($rules), $rules, $value) ?? $value);
         }, $body) ?? $body;
 
         return "<{$body}" . substr($tag, -1);
@@ -370,7 +370,7 @@ class ContentFilter
             public function validate($string, $config, $context)
             {
                 $string = trim($this->parseCDATA($string));
-                if ('' === $string || strlen($string) > 300 || preg_match('~[\\\\<>{}:;@"\'&]|/\*~', $string)) {
+                if ('' === $string || strlen($string) > 300 || preg_match('~[\\\\<>{}:;=@"\'&]|/\*|www\.~i', $string)) {
                     return false;
                 }
                 preg_match_all('/([a-z0-9_-]*)\s*\(/i', $string, $m);
