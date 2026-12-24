@@ -2535,7 +2535,8 @@ class Tadnews
                 });
             </script>
             ";
-            $news_content = $tabs_content;
+            //頁籤的標題與內容組在一起之後再處理一次，避免顯示時前後的文字接在一起
+            $news_content = ContentFilter::neutralize($tabs_content);
         } else {
             $news_content = $this->clean_content($_POST['news_content'] ?? '');
         }
@@ -2831,7 +2832,8 @@ class Tadnews
                 });
             </script>
             ";
-            $news_content = $tabs_content;
+            //頁籤的標題與內容組在一起之後再處理一次，避免顯示時前後的文字接在一起
+            $news_content = ContentFilter::neutralize($tabs_content);
         } else {
             $news_content = $this->clean_content($_POST['news_content'] ?? '');
         }
@@ -2983,8 +2985,8 @@ class Tadnews
     // 檢查內容是不是只有一行網址
     public function only_url($news_content, $nsn)
     {
-        $url = strip_tags($news_content);
-        $url = trim($url);
+        //內文裡的 & 與引號是實體，轉址前要還原
+        $url = htmlspecialchars_decode(trim(strip_tags($news_content)), ENT_QUOTES);
         if (false !== filter_var($url, FILTER_VALIDATE_URL)) {
             return $url;
         }

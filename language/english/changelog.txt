@@ -11,6 +11,8 @@ TadNews 5.7 (Not released yet)
 9. Fixed article titles, article passwords, and category names being cut off after editing when they contained double quotes
 10. Fixed people outside the groups allowed to add categories still being able to add them
 11. Fixed the tree menu in the custom page block not displaying correctly when a title contained quotes or a backslash
+12. Paired BBCode in articles and newsletters (such as [url] and [code]) is no longer converted; it is shown as typed after saving
+13. Fixed articles that contain only a URL redirecting to the wrong page when the URL contained &
 
 TadNews 5.6 (Released 2026-12-24)
 ====================================

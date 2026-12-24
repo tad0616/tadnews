@@ -196,7 +196,7 @@ class Page
         ";
 
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_news') . '` SET `news_content`=? WHERE `nsn`=?';
-        Utility::query($sql, 'si', [$tabs_content, $nsn]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 'si', [ContentFilter::neutralize($tabs_content), $nsn]) or Utility::web_error($sql, __FILE__, __LINE__);
     }
 
     //儲存單頁排序（AJAX：save_sort.php）

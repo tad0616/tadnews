@@ -269,7 +269,6 @@ class Paper
 
             while (list($nsn, $ncsn, $news_title, $news_content, $start_day, $end_day, $enable, $uid, $passwd, $enable_group) = $xoopsDB->fetchRow($result)) {
                 $news_title   = $myts->htmlSpecialChars($news_title);
-                $news_content = $myts->displayTarea($news_content, 1, 1, 1, 1, 0);
                 $pic          = $Tadnews->get_news_cover($ncsn, 'news_pic', $nsn, 'big', 'db', true, 'demo_cover_pic');
                 if ($pic) {
                     $img = "<img src='$pic' alt='{$news_title}' align='left' style='text-align:left; margin:0px 6px 6px 0px;max-width:300px;'>";
@@ -284,7 +283,8 @@ class Paper
                 }
 
                 $more         = (empty($content[1])) ? '' : "<p><a href='" . XOOPS_URL . "/modules/tadnews/index.php?nsn={$nsn}' style='font-size: 0.9rem;'>" . _TADNEWS_MORE . '...</a></p>';
-                $news_content = $content[0] . $more;
+                //先切開再轉換，切開的位置才不會落在轉換出來的標籤裡
+                $news_content = $myts->displayTarea($content[0] . $more, 1, 1, 1, 1, 0);
                 $html .= "
                 <h3 class='TadNewsPaper_title'>" . _MA_TADNEWS_NP_TITLE_L . (string) ($cates[$ncsn]) . _MA_TADNEWS_NP_TITLE_R . "<a href='" . XOOPS_URL . "/modules/tadnews/index.php?nsn={$nsn}' target='_blank'>{$news_title}</a></h3>
                 <div class='TadNewsPaper_content'>{$img}{$news_content}</div>
@@ -311,7 +311,8 @@ class Paper
         global $xoopsDB;
 
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_news_paper') . '` SET `np_content`=?, `np_title`=? WHERE `npsn`=?';
-        Utility::query($sql, 'ssi', [$_POST['np_content'], $_POST['np_title'], $npsn]) or Utility::web_error($sql, __FILE__, __LINE__);
+        //編輯器會把存檔時改成實體的文字還原，預覽時還會再轉換一次，所以要重新處理
+        Utility::query($sql, 'ssi', [ContentFilter::neutralize((string) $_POST['np_content']), $_POST['np_title'], $npsn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         return $npsn;
     }

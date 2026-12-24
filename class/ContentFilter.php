@@ -11,8 +11,8 @@ defined('XOOPS_ROOT_PATH') || exit('Restricted access');
  *   使用 HTMLPurifier（XOOPS 2.7.x 內建，2.5.x 用 Protector 附的版本），嵌入的影片、地圖與編輯器做出來的版面都保留；
  *   找不到 HTMLPurifier 時改用 Xmf\FilterInput，只保留基本排版標籤，iframe 與 style 會移除。
  *   最後再處理燈箱圖說、語法上色等前端程式會重新解讀的寫法，這些文字本身無害，但到了頁面上可能變成標籤或事件。
- * neutralize()：所有人存檔都要做，而且必須是最後一步。
- *   文章顯示時核心還會轉換 BBCode 與網址，屬性裡的文字若被轉換，可能會變成新的屬性。
+ * neutralize()：所有人存檔都要做，而且必須是最後一步；由幾段內容組成的文章，組好之後要再做一次。
+ *   文章顯示時核心還會轉換 BBCode 與網址，摘要也會先移除標籤、把前後的文字接在一起，文字因此可能變成新的屬性。
  */
 class ContentFilter
 {
@@ -97,16 +97,58 @@ class ContentFilter
     }
 
     /**
-     * 避免顯示時的 BBCode 與網址轉換，把標籤屬性或網址後面的文字變成新的屬性
+     * 避免顯示時的 BBCode 與網址轉換，把文字變成新的標籤或屬性；只改成實體，瀏覽器顯示的內容不變
      */
     public static function neutralize(string $html): string
     {
-        return self::replace_parts($html, static fn(array $m): string => match (true) {
-            isset($m['text']) => self::escape_url_quotes($m['text']),
+        //先處理標籤，移除標籤之後的文字才會與顯示時相同
+        $html = self::replace_parts(str_replace("\0", '', $html), static fn(array $m): string => match (true) {
             isset($m['tag'])  => self::escape_tag($m['tag']),
             isset($m['open']) => self::escape_tag($m['open']) . $m['code'], //程式與樣式的內容不動
-            default           => $m[0], //註解與單獨的「<」
+            '<' === $m[0]     => '&lt;',
+            default           => $m[0], //文字與註解
         });
+
+        $text = self::joined_text($html);
+        $map  = [];
+        if (self::has_quote_in_url($text)) {
+            $map = ['"' => '&quot;', "'" => '&#039;'];
+        }
+        if (preg_match('~\[/[a-z]~i', $text)) {
+            $map['['] = '&#91;'; //有成對的 BBCode 時照原樣顯示，不讓核心轉換
+        }
+        if ([] === $map) {
+            return $html;
+        }
+
+        return self::replace_parts($html, static fn(array $m): string => isset($m['text']) ? strtr($m['text'], $map) : $m[0]);
+    }
+
+    //顯示時會移除標籤與分頁記號，被隔開的文字會接在一起，要先接好才能檢查；傳回移除分頁記號前、後的文字
+    private static function joined_text(string $html): string
+    {
+        $text = $joined = strip_tags($html);
+        do {
+            $joined = str_replace('--summary--', '', $joined, $count);
+        } while ($count > 0);
+
+        return $joined === $text ? $text : "{$text}\n{$joined}";
+    }
+
+    //網址會自動變成連結，中間的引號會提前結束連結的屬性；網址的範圍與 TadTools 的 Utility::linkify() 相同
+    private static function has_quote_in_url(string $text): bool
+    {
+        if (false === preg_match_all('~(?:://|www\.)([^\s<（）【】「」『』、。，！？；：…\p{Han}]+)~iu', $text, $urls)) {
+            return true;
+        }
+        foreach ($urls[1] as $url) {
+            //網址結尾的引號後面沒有其他文字，不影響連結；改成實體反而會被當成網址的一部分
+            if (false !== strpbrk(rtrim($url, '.,;:!?\'"`)]'), '"\'')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     //把 HTML 分成註解、script 等標籤與裡面的程式、其他標籤、文字，逐段處理
@@ -132,7 +174,7 @@ class ContentFilter
     private static function defuse(string $html): string
     {
         //語法上色會把程式碼區塊裡的網址變成連結，並把 %3C 還原成「<」；有這類寫法時拿掉語言的 class，程式碼照原樣顯示
-        $text     = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text     = html_entity_decode(self::joined_text($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $no_color = 1 === preg_match('/%3c|\]\(javascript:/i', preg_replace('/[\x00-\x20]+/', '', $text));
 
         return self::replace_parts($html, static fn(array $m): string => isset($m['tag']) ? self::defuse_tag($m['tag'], $no_color) : $m[0]);
@@ -162,20 +204,28 @@ class ContentFilter
         }, $tag) ?? $tag;
     }
 
-    //屬性裡的括號改成實體，就不會被當成標籤或 BBCode
+    //屬性裡的括號、分頁記號、換行、網址與電子郵件改成實體，就不會被當成標籤、BBCode、切開的位置或連結
     private static function escape_tag(string $tag): string
     {
-        return '<' . strtr(substr($tag, 1, -1), ['<' => '&lt;', '>' => '&gt;', '[' => '&#91;', ']' => '&#93;']) . substr($tag, -1);
-    }
+        $body = strtr(substr($tag, 1, -1), ['<' => '&lt;', '>' => '&gt;', '[' => '&#91;', ']' => '&#93;']);
+        $body = preg_replace('/-(?=-summary--)/', '&#45;', $body) ?? $body;
 
-    //文字裡的網址顯示時會自動變成連結，範圍內的引號改成實體；網址範圍與 TadTools 的 Utility::linkify() 相同
-    private static function escape_url_quotes(string $text): string
-    {
-        return preg_replace_callback('~(?:https?://|www\.)[^\s<（）【】「」『』、。，！？；：…\p{Han}]+~iu', static function (array $m): string {
-            $url = rtrim($m[0], '.,;:!?\'"`');
+        //標籤跨行時，TadTools 的 linkify() 會連屬性裡的網址一起轉換；沒有使用 linkify() 的核心，會轉換空白與括號後面的網址、空白後面的電子郵件
+        $pattern = '~((?<=\s)(?:style|srcset)\s*+)?=\s*+("[^"]*+"|\'[^\']*+\')|[\r\n]++~i';
+        $body    = preg_replace_callback($pattern, static function (array $m): string {
+            if (!isset($m[2])) {
+                return ' '; //屬性之間的換行
+            }
+            $value = strtr($m[2], ["\r\n" => '&#10;', "\r" => '&#10;', "\n" => '&#10;']);
+            $value = preg_replace('~(?<=\s)([^\s@]++)@~', '$1&#64;', $value) ?? $value;
+            if ('' === $m[1]) {
+                $value = preg_replace(['~(?<=[\s({])(https?|s?ftp|file|custom):(?=//)~i', '~(?<=[\s({])(www)\.~i'], ['$1&#58;', '$1&#46;'], $value) ?? $value;
+            }
 
-            return str_replace(['"', "'"], ['&quot;', '&#039;'], $url) . substr($m[0], strlen($url));
-        }, $text) ?? $text;
+            return rtrim($m[1]) . "={$value}";
+        }, $body) ?? $body;
+
+        return "<{$body}" . substr($tag, -1);
     }
 
     //儲存格之間夾著的空白段落，會讓 HTMLPurifier 把整個表格拆掉，先移除
@@ -310,7 +360,7 @@ class ContentFilter
 
     private static function add_css(\HTMLPurifier_CSSDefinition $css): void
     {
-        //只收數字、單位、顏色與排版用的函式；url()、expression()、跳脫字元等一律不收
+        //只收數字、單位、顏色與排版用的函式；網址、url()、expression()、跳脫字元等一律不收
         $layout = new class extends \HTMLPurifier_AttrDef {
             private const FUNCTIONS = [
                 'rgb', 'rgba', 'hsl', 'hsla', 'calc', 'min', 'max', 'clamp', 'var', 'repeat', 'minmax', 'linear-gradient', 'radial-gradient',
@@ -320,7 +370,7 @@ class ContentFilter
             public function validate($string, $config, $context)
             {
                 $string = trim($this->parseCDATA($string));
-                if ('' === $string || strlen($string) > 300 || preg_match('~[\\\\<>{};@"\'&]|/\*~', $string)) {
+                if ('' === $string || strlen($string) > 300 || preg_match('~[\\\\<>{}:;@"\'&]|/\*~', $string)) {
                     return false;
                 }
                 preg_match_all('/([a-z0-9_-]*)\s*\(/i', $string, $m);
