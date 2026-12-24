@@ -128,6 +128,12 @@ $Tadnews->delete_tad_news($nsn);
 
 class Tadnews
 {
+    //「不允許上傳的檔案副檔名」留空時的預設清單：瀏覽器會當成網頁執行的檔案，以及執行檔
+    private const DEFAULT_UPLOAD_DENY = 'html;htm;xhtml;xht;xml;xsl;svg;svgz;js;exe;bat';
+
+    //內容常是 HTML 或 XML 的文件（例如校務系統匯出的 .xls），瀏覽器不會當成網頁執行，不套用預設清單以免誤擋
+    private const DOCUMENT_EXTS = ['doc', 'xls', 'ppt', 'txt', 'csv', 'kml', 'gpx'];
+
     public $kind = 'news'; //news,page,mixed
     public $now;
     public $today;
@@ -2228,8 +2234,7 @@ class Tadnews
 
         // $op = (empty($nsn)) ? 'insert_tad_news' : 'update_tad_news';
 
-        $deny_type = $xoopsModuleConfig['upload_deny'] == '' ? '' : sprintf(_MD_TADNEWS_DENY_TYPE, str_replace(';', _MD_TADNEWS_AND, $xoopsModuleConfig['upload_deny']));
-        $xoopsTpl->assign('deny_type', $deny_type);
+        $xoopsTpl->assign('deny_type', sprintf(_MD_TADNEWS_DENY_TYPE, str_replace(';', _MD_TADNEWS_AND, $this->upload_deny())));
 
         //編輯時只顯示該類型的上傳欄位，新增時兩種都有，由樣板依選擇的類型切換
         foreach ('update_tad_news' === $op ? [1 == $cate['not_news'] ? 'page_upform' : 'upform'] : ['upform', 'page_upform'] as $name) {
@@ -2356,19 +2361,43 @@ class Tadnews
     //儲存文章的附檔；有檔案不符規定時其他檔案仍會存入，並傳回說明（已跳脫）
     private function save_news_files($nsn): string
     {
+        $item  = $this->require_files()->item('nsn', $nsn);
+        $files = TadFiles::uploadedFiles('upfile');
+        //各類型的限制不同，新檔案在下面逐一儲存；saveForm() 只處理原有附檔的說明與刪除
+        unset($_FILES['upfile']);
         try {
-            $this->require_files()->item('nsn', $nsn)->saveForm(
-                'upfile',
-                maxWidth: (int) $this->tadnewsConfig['pic_width'] ?: 1920,
-                thumbWidth: (int) $this->tadnewsConfig['thumb_width'] ?: 240,
-                allow: '',
-                deny: (string) $this->tadnewsConfig['upload_deny']
-            );
+            $item->saveForm('upfile');
         } catch (TadFilesException $e) {
             return TadFiles::escape($e->getMessage());
         }
 
-        return '';
+        $errors = [];
+        foreach ($files as $file) {
+            try {
+                $item->store(
+                    $file,
+                    maxWidth: (int) $this->tadnewsConfig['pic_width'] ?: 1920,
+                    thumbWidth: (int) $this->tadnewsConfig['thumb_width'] ?: 240,
+                    allow: '',
+                    deny: $this->upload_deny($file['name'])
+                );
+            } catch (TadFilesException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+
+        return TadFiles::escape(implode('；', $errors));
+    }
+
+    //不允許上傳的副檔名（以分號隔開），偏好設定留空時使用預設清單；$filename 為要儲存的檔案
+    private function upload_deny(string $filename = ''): string
+    {
+        $deny = (string) ($this->tadnewsConfig['upload_deny'] ?? '');
+        if ('' !== trim($deny)) {
+            return $deny;
+        }
+
+        return in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), self::DOCUMENT_EXTS, true) ? '' : self::DEFAULT_UPLOAD_DENY;
     }
 
     //儲存後回到文章；有附檔沒存成功時顯示原因

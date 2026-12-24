@@ -116,7 +116,7 @@ define('_MI_TADNEWS_TOP_MAX_DAY', 'Maximum number of days top news');
 define('_MI_TADNEWS_TOP_MAX_DAY_DESC', 'Top News limit the number of days?');
 
 define('_MI_TADNEWS_UPLOAD_DENY', 'No file extensions allowed to upload');
-define('_MI_TADNEWS_UPLOAD_DENY_DESC', 'Please separate by semicolon, e.g. "doc;docx;doc;xls;xlsx"');
+define('_MI_TADNEWS_UPLOAD_DENY_DESC', 'Please separate by semicolon, e.g. "doc;docx;doc;xls;xlsx". When left blank, html, htm, xhtml, xht, xml, xsl, svg, svgz, js, exe and bat are not allowed; once you enter your own list, only that list applies');
 
 define('_MI_SHOW_NEXT_BTN', 'Whether to display the contextual navigation tool below');
 define('_MI_SHOW_NEXT_BTN_DESC', 'Whether or not to show the previous and next article navigation tools at the bottom when viewing an article');
