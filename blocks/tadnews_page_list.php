@@ -42,6 +42,9 @@ function tadnews_page_list($options)
 
     // 遞迴獲取所有層級的分類和文章
     $block['pages'] = Tools::get_pages_recursive($ncsn, 0, $options[2]);
+    if (!Tools::chk_menu_cate($ncsn, $block['pages'])) {
+        return;
+    }
 
     $block['bgcolor'] = $options[1];
     $block['color'] = $options[4];

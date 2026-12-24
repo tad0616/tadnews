@@ -1329,17 +1329,20 @@ class Tadnews
         return $ncsn;
     }
 
-    //站內搜尋與區塊搜尋框的查詢條件：read 為目前使用者打得開的文章（規則同 get_news()），content 為可以比對內文的文章
+    //站內搜尋、區塊搜尋框與自訂頁面選單的查詢條件：read 為目前使用者打得開的文章（規則同 get_news()），
+    //content 為可以比對內文的文章，ncsn 為可以列出的分類
     //有密碼、或分類只開放標題的文章只能比對標題，否則可以用關鍵字試探內文
     public function get_search_power_sql()
     {
         $ncsn      = $this->get_power_ncsn();
-        $all_ncsn  = implode(',', array_merge($ncsn['read'], $ncsn['title']));
+        $list_ncsn = array_merge($ncsn['read'], $ncsn['title']);
+        $all_ncsn  = implode(',', $list_ncsn);
         $read_ncsn = implode(',', $ncsn['read']);
 
         return [
             'read'    => "enable='1' and start_day < '{$this->today}' and (end_day >= '{$this->today}' or end_day='0000-00-00 00:00:00') and ncsn in({$all_ncsn}) " . $this->news_power_sql(0),
             'content' => "passwd in('', '0') and ncsn in({$read_ncsn})",
+            'ncsn'    => $list_ncsn,
         ];
     }
 

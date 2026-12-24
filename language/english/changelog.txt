@@ -9,6 +9,7 @@ TadNews 5.6 (Unreleased)
 7. Fixed site search listing articles that the user cannot read, expired articles, and articles not yet published; password-protected articles are now matched by title only
 8. Fixed the search box in news blocks matching the text of articles that the user cannot read or that are password-protected
 9. Fixed the previous and next links of articles and custom pages pointing to articles that the user cannot read, disabled articles, and expired articles
+10. The custom page tree, list, and menu blocks no longer list pages that the user cannot read, disabled pages, or pages outside their publishing period
 
 TadNews 5.5 (Released 2026-12-16)
 ====================================

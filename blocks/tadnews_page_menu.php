@@ -36,6 +36,9 @@ function tadnews_page_menu($options)
 
     // 遞迴獲取所有層級的分類和文章
     $block['pages'] = Tools::get_pages_recursive($ncsn, 0, $options[0]);
+    if (!Tools::chk_menu_cate($ncsn, $block['pages'])) {
+        return;
+    }
 
     $block['show_title'] = $options[1];
     $block['color'] = $options[2];

@@ -62,14 +62,35 @@ class Tools
         return null === $result ? $html : $result;
     }
 
+    //自訂頁面選單的權限條件，三個選單區塊與 TadTools 的佈景導覽列共用，內容見 Tadnews::get_search_power_sql()
+    public static function get_menu_power()
+    {
+        global $xoopsUser;
+        static $power = [];
+
+        $uid = is_object($xoopsUser) ? (int) $xoopsUser->uid() : 0;
+        if (!isset($power[$uid])) {
+            $power[$uid] = (new Tadnews())->get_search_power_sql();
+        }
+
+        return $power[$uid];
+    }
+
+    //分類可不可以列在選單上：目前使用者有權限的分類，或底下有看得到的頁面（$pages）
+    public static function chk_menu_cate($ncsn, array $pages)
+    {
+        return !empty($pages) || in_array((int) $ncsn, self::get_menu_power()['ncsn'], true);
+    }
+
     public static function get_pages_recursive($ncsn, $padding, $include_subcategories)
     {
         global $xoopsDB;
         $pages = [];
         $myts  = \MyTextSanitizer::getInstance();
+        $power = self::get_menu_power();
 
-        // 獲取當前分類下的文章
-        $sql    = 'SELECT `nsn`, `news_title` FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `ncsn`=? ORDER BY `page_sort`';
+        // 獲取當前分類下的文章，只列出目前使用者打得開的
+        $sql    = 'SELECT `nsn`, `news_title` FROM `' . $xoopsDB->prefix('tad_news') . "` WHERE `ncsn`=? AND {$power['read']} ORDER BY `page_sort`";
         $result = Utility::query($sql, 'i', [$ncsn]);
 
         while ($row = $xoopsDB->fetchRow($result)) {
@@ -91,9 +112,16 @@ class Tools
             $result = Utility::query($sql, 'i', [$ncsn]);
 
             while ($row = $xoopsDB->fetchRow($result)) {
-                $sub_ncsn                 = $row[0];
-                $nc_title                 = $row[1];
-                $of_ncsn                  = $row[2];
+                $sub_ncsn = $row[0];
+                $nc_title = $row[1];
+                $of_ncsn  = $row[2];
+
+                // 遞迴獲取子分類的頁面
+                $sub_pages = self::get_pages_recursive($sub_ncsn, $padding + 1, $include_subcategories);
+                if (!self::chk_menu_cate($sub_ncsn, $sub_pages)) {
+                    continue;
+                }
+
                 $pages["cate{$sub_ncsn}"] = [
                     'type'    => 'cate',
                     'padding' => $padding,
@@ -102,10 +130,7 @@ class Tools
                     'ncsn'    => $sub_ncsn,
                     'of_ncsn' => $of_ncsn,
                 ];
-
-                // 遞迴獲取子分類的頁面
-                $sub_pages = self::get_pages_recursive($sub_ncsn, $padding + 1, $include_subcategories);
-                $pages     = array_merge($pages, $sub_pages);
+                $pages = array_merge($pages, $sub_pages);
             }
         }
 

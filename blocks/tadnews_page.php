@@ -28,6 +28,9 @@ function tadnews_page($options)
     }
 
     $pages = Tools::get_pages_recursive($ncsn, 0, true);
+    if (!Tools::chk_menu_cate($ncsn, $pages)) {
+        return;
+    }
 
     $mydata[] = "{ id:'cate{$ncsn}', pId:0, name:'All', url:'" . XOOPS_URL . "/modules/tadnews/page.php?ncsn={$ncsn}', target:'_self', open:true}";
     foreach ($pages as $id => $page) {
