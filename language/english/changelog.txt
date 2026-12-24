@@ -1,4 +1,4 @@
-TadNews 5.6 (Unreleased)
+TadNews 5.6 (Released 2026-12-24)
 ====================================
 1. Attachments of group-restricted, password-protected, disabled, scheduled, or expired articles can now be downloaded only by people who can view the article
 2. Fixed category lists and blocks showing attachments to people without permission to read the article
