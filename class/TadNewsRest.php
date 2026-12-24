@@ -1,6 +1,7 @@
 <?php
 namespace XoopsModules\Tadnews;
 
+use Xmf\Jwt\TokenReader;
 use XoopsModules\Tadnews\Tadnews;
 use XoopsModules\Tadtools\SimpleRest;
 use XoopsModules\Tadtools\Utility;
@@ -17,17 +18,65 @@ class TadNewsRest extends SimpleRest
     public $uid = '';
     public $user = [];
     public $groups = [];
+    public $user_vars = []; //SimpleRest::getXoopsUser() 會寫入，先宣告以免產生動態屬性
 
     public function __construct($token = '')
     {
-        if ($token) {
-            $User = $this->user($token);
+        global $xoopsUser, $tadnews_adm;
+
+        //身份只看權杖：管理權與發布權是依 $xoopsUser 判斷，而瀏覽器可能已用 cookie 登入了別人
+        $xoopsUser   = $token ? $this->get_token_user($token) : null;
+        $tadnews_adm = null;
+        if ($xoopsUser) {
+            $User = $this->getXoopsUser($token);
+            unset($User['user']['pass'], $User['user']['actkey']); //不輸出密碼雜湊與啟用碼
             $this->uid = $User['uid'];
             $this->groups = $User['groups'];
             $this->user = $User['user'];
         }
-        // Utility::dd($this->groups);
         $this->Tadnews = new Tadnews($this->uid, $this->groups);
+    }
+
+    //權杖（XOOPS「記住我」的登入權杖）對應的使用者；權杖無效、帳號不存在或已停用時傳回 null，視為未登入
+    private function get_token_user($token)
+    {
+        $claims = TokenReader::fromString('rememberme', $token);
+        if (!is_object($claims) || empty($claims->uid)) {
+            return null;
+        }
+
+        $user = xoops_getHandler('member')->getUser((int) $claims->uid);
+        if (!is_object($user) || !$user->isActive()) {
+            return null;
+        }
+
+        //以下是 XOOPS 2.7 起才有的檢查，比照核心用「記住我」還原登入的規則：改過密碼或兩步驟驗證有異動，舊權杖就失效
+        xoops_load('XoopsUserUtility');
+        if (method_exists('XoopsUserUtility', 'rememberFingerprint')) {
+            $key = \XoopsUserUtility::rememberKey();
+            if (null === $key || !is_string($claims->pfp ?? null)
+                || !hash_equals(\XoopsUserUtility::rememberFingerprint($user, (string) $key->getSigning()), $claims->pfp)
+            ) {
+                return null;
+            }
+        }
+
+        if (is_file(XOOPS_ROOT_PATH . '/kernel/user2fa.php')) {
+            $fgen = $claims->fgen ?? '';
+            try {
+                $row = xoops_getHandler('user2fa')->getRow((int) $user->getVar('uid'));
+            } catch (\Throwable $e) {
+                return null;
+            }
+            if (!is_string($fgen)
+                || (is_array($row) && \XoopsUser2faHandler::ROW_DISABLED !== $row['state'])
+                || !hash_equals(is_array($row) ? (string) $row['generation'] : '', $fgen)
+            ) {
+                return null;
+            }
+        }
+
+        return $user;
     }
 
     public function user()
@@ -68,22 +117,19 @@ class TadNewsRest extends SimpleRest
         global $xoopsDB;
         $data = [];
 
-        $sql = 'SELECT `ncsn`, `of_ncsn`, `nc_title`, `sort`, `enable_group` FROM `' . $xoopsDB->prefix('tad_news_cate') . '` WHERE `not_news`!=? ORDER BY `sort`';
+        $sql = 'SELECT `ncsn`, `of_ncsn`, `nc_title`, `sort` FROM `' . $xoopsDB->prefix('tad_news_cate') . '` WHERE `not_news`!=? ORDER BY `sort`';
         $result = Utility::query($sql, 's', [1]) or Utility::web_error($sql, __FILE__, __LINE__);
-        while (list($ncsn, $of_ncsn, $nc_title, $sort, $enable_group) = $xoopsDB->fetchRow($result)) {
-            if ($enable_group) {
-                $enable_group_arr = \explode(',', $enable_group);
-                // Utility::dd($enable_group_arr);
-                if (!array_intersect($enable_group_arr, $this->groups)) {
-                    continue;
-                }
+        while (false !== ($cate = $xoopsDB->fetchArray($result))) {
+            if (!$this->Tadnews->chk_cate_read_power($cate['ncsn'])) {
+                continue;
             }
-            $cate['ncsn'] = $ncsn;
-            $cate['title'] = $nc_title;
-            $cate['of_ncsn'] = $of_ncsn;
-            $cate['sort'] = $sort;
-            $cate['url'] = XOOPS_URL . "/modules/tadnews/index.php?ncsn={$ncsn}";
-            $data[] = $cate;
+            $data[] = [
+                'ncsn' => $cate['ncsn'],
+                'title' => $cate['nc_title'],
+                'of_ncsn' => $cate['of_ncsn'],
+                'sort' => $cate['sort'],
+                'url' => XOOPS_URL . "/modules/tadnews/index.php?ncsn={$cate['ncsn']}",
+            ];
         }
         return $this->encodeJson($data);
     }

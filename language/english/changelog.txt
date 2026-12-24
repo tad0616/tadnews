@@ -10,6 +10,8 @@ TadNews 5.6 (Unreleased)
 8. Fixed the search box in news blocks matching the text of articles that the user cannot read or that are password-protected
 9. Fixed the previous and next links of articles and custom pages pointing to articles that the user cannot read, disabled articles, and expired articles
 10. The custom page tree, list, and menu blocks no longer list pages that the user cannot read, disabled pages, or pages outside their publishing period
+11. Fixed the App API failing whenever a login token was supplied; invalid tokens and deactivated accounts are treated as not logged in
+12. The custom page list no longer shows expired pages or pages not yet published to regular users; administrators and users with posting permission still see them for sorting
 
 TadNews 5.5 (Released 2026-12-16)
 ====================================

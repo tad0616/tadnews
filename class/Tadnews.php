@@ -1100,6 +1100,9 @@ class Tadnews
         $sql    = 'SELECT `ncsn`,`nc_title`,`enable_group`,`enable_post_group`,`cate_pic`,`setup` FROM `' . $xoopsDB->prefix('tad_news_cate') . '` WHERE 1 ' . $and_cate . ' ' . $kind_chk . ' ORDER BY `sort`';
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
+        //自訂頁面清單可拖曳排序，不在發布期間的頁面只列給可以排序的人：管理員，或該分類有發布權限者
+        $post_ncsn = ('page' === $this->kind) ? Tools::chk_user_cate_power('post') : [];
+
         $i               = 0;
         $only_title      = false;
         $only_title_cate = [];
@@ -1122,9 +1125,10 @@ class Tadnews
 
             $and_enable = (1 == $this->show_enable) ? "and enable='1'" : '';
             $and_power  = $this->news_power_sql($ncsn);
+            $and_day    = in_array((int) $ncsn, $post_ncsn, true) ? '' : "and start_day < '{$this->today}' and (end_day >= '{$this->today}' or end_day='0000-00-00 00:00:00')";
 
             $cols2   = (is_numeric($this->summary_num) and !empty($this->summary_num)) ? '*' : '`nsn`, `ncsn`, `news_title`, `start_day`, `end_day`, `enable`, `uid`, `passwd`, `enable_group`, `counter`, `prefix_tag`, `always_top`, `always_top_date`, `have_read_group`, `page_sort`';
-            $sql2    = ('page' === $this->kind) ? "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable $and_power order by page_sort" : "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable $and_power and start_day < '" . $this->today . "' and (end_day > '" . $this->today . "' or end_day='0000-00-00 00:00:00') order by always_top desc , start_day desc limit 0," . $this->show_num;
+            $sql2    = ('page' === $this->kind) ? "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable $and_power $and_day order by page_sort" : "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable $and_power and start_day < '" . $this->today . "' and (end_day > '" . $this->today . "' or end_day='0000-00-00 00:00:00') order by always_top desc , start_day desc limit 0," . $this->show_num;
             $result2 = $xoopsDB->query($sql2) or Utility::web_error($sql2, __FILE__, __LINE__);
 
             $j       = 0;
@@ -1700,7 +1704,7 @@ class Tadnews
     }
 
     //分類是否開放目前使用者閱讀（0 為不分類；分類已不存在時文章也不會顯示，視為不開放）
-    private function chk_cate_read_power($ncsn)
+    public function chk_cate_read_power($ncsn)
     {
         global $xoopsDB;
 
