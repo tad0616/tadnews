@@ -34,3 +34,4 @@ define('_TADNEWS_CREAT_NEWS_CATE', '在左邊分類下建立新分類');
 define('_TADNEWS_PREFIX_TAG', '標籤');
 define('_TADNEWS_NEED_LOGIN', '需登入，並限「%s」等群組觀看');
 define('_TADNEWS_TABS_SORT', '調整頁籤排序');
+define('_TADNEWS_CODE_REMOVED', '內文裡有不能使用的程式碼（例如 script、style 或表單欄位），已自動移除，其他內容都已儲存。');

@@ -43,7 +43,9 @@ function tadnews_page($options)
             $nsn        = Request::getInt('nsn');
             $font_style = (int) $nsn == (int) $page['nsn'] ? ", font:{'background-color':'yellow', 'color':'black'}" : '';
         }
-        $mydata[] = "{ id:'{$id}', pId:'{$pId}', name:'{$page['title']}', url:'{$page['url']}', target:'_self', open:true {$font_style}}";
+        //樹狀目錄顯示時會自己跳脫，先還原成原本的文字
+        $name     = Tools::js_string(htmlspecialchars_decode($page['title'], ENT_QUOTES));
+        $mydata[] = "{ id:'{$id}', pId:'{$pId}', name:{$name}, url:'{$page['url']}', target:'_self', open:true {$font_style}}";
     }
 
     $page_json          = implode(',', (Array) $mydata);
@@ -103,6 +105,7 @@ if (!function_exists('block_get_all_not_news_cate')) {
 
         while (list($ncsn, $nc_title) = $xoopsDB->fetchRow($result)) {
             $selected = ($default_ncsn == $ncsn) ? 'selected' : '';
+            $nc_title = \MyTextSanitizer::getInstance()->htmlSpecialChars($nc_title);
             $option .= "<option value='{$ncsn}' style='padding-left: {$left}px' $selected>{$nc_title}</option>";
             $option .= block_get_all_not_news_cate($ncsn, $default_ncsn, $level);
         }

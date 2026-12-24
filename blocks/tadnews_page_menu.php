@@ -31,7 +31,7 @@ function tadnews_page_menu($options)
     $block = [
         'ncsn' => $row[0] ?? '',
         'of_ncsn' => $row[1] ?? '',
-        'nc_title' => $row[2] ?? '',
+        'nc_title' => \MyTextSanitizer::getInstance()->htmlSpecialChars($row[2] ?? ''),
     ];
 
     // 遞迴獲取所有層級的分類和文章

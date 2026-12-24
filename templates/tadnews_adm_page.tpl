@@ -54,7 +54,7 @@
                         <div class="mod-cate-info-head">
                             <h2 class="mod-cate-info-title">
                                 <{include file="$xoops_rootpath/modules/tadnews/templates/sub_cate_pic.tpl"}>
-                                <a href="../page.php?ncsn=<{$cate.ncsn}>"><{$cate.nc_title}></a>
+                                <a href="../page.php?ncsn=<{$cate.ncsn}>"><{$cate.nc_title|escape}></a>
                             </h2>
                             <{if $now_op!="tad_news_cate_form" and $ncsn}>
                                 <div class="d-flex gap-1">
@@ -91,7 +91,7 @@
                     <{if $ncsn!=""}>
                         <h1 class="mod-page-title">
                             <{include file="$xoops_rootpath/modules/tadnews/templates/sub_cate_pic.tpl"}>
-                            <a href="../page.php?ncsn=<{$cate.ncsn}>"><{$cate.nc_title}></a>
+                            <a href="../page.php?ncsn=<{$cate.ncsn}>"><{$cate.nc_title|escape}></a>
                         </h1>
                         <{if $now_op!="tad_news_cate_form" and $ncsn}>
                             <div class="mod-header-actions">

@@ -6,6 +6,11 @@ TadNews 5.7 (Not released yet)
 4. Fixed authors being unable to replace or delete a cover image uploaded by an administrator
 5. When an attachment is rejected, the article and the other attachments are still saved, and the message names the file with the problem
 6. When the preference for file extensions that may not be uploaded is left blank, html, htm, xhtml, xht, xml, xsl, svg, svgz, js, exe and bat files are now refused by default
+7. When regular authors save an article, code in the content and tabs (such as script, style or form fields) is now removed automatically and a message is shown; embedded videos, maps, and layout are kept. Module administrators are not restricted
+8. Fixed cover image styles, category names, category settings, article titles, article passwords, tab titles, and the social sharing description accepting code
+9. Fixed article titles, article passwords, and category names being cut off after editing when they contained double quotes
+10. Fixed people outside the groups allowed to add categories still being able to add them
+11. Fixed the tree menu in the custom page block not displaying correctly when a title contained quotes or a backslash
 
 TadNews 5.6 (Released 2026-12-24)
 ====================================

@@ -1,8 +1,8 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadnews\Cate;
 use XoopsModules\Tadnews\Sign;
 use XoopsModules\Tadnews\Tadnews;
-use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\StarRating;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
@@ -118,9 +118,7 @@ function assign_news_path($the_ncsn = '')
     if (empty($the_ncsn)) {
         return;
     }
-    $categoryHelper = new CategoryHelper('tad_news_cate', 'ncsn', 'of_ncsn', 'nc_title');
-    $arr            = $categoryHelper->getCategoryPath($the_ncsn, 'tad_news');
-    $xoopsTpl->assign('path', Utility::tad_breadcrumb($the_ncsn, $arr, 'index.php', 'ncsn', 'nc_title'));
+    $xoopsTpl->assign('path', Cate::breadcrumb($the_ncsn, 'index.php'));
 }
 
 //列出所有tad_news資料（$summary=true 為 summary 模式，多帶摘要與封面）

@@ -76,6 +76,12 @@ class Tools
         return $power[$uid];
     }
 
+    //放進 <script> 的文字轉成 JavaScript 字串（含前後引號），引號、反斜線與角括號都會轉換，不會提早結束字串或標籤
+    public static function js_string($text): string
+    {
+        return json_encode((string) $text, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
     //分類可不可以列在選單上：目前使用者有權限的分類，或底下有看得到的頁面（$pages）
     public static function chk_menu_cate($ncsn, array $pages)
     {
@@ -161,6 +167,7 @@ class Tools
             i++;
             }";
             $ckecked = (in_array($ncsn, $sc)) ? 'checked' : '';
+            $nc_title = \MyTextSanitizer::getInstance()->htmlSpecialChars($nc_title);
             $option .= "<span style='white-space:nowrap;'><input type='checkbox' id='c{$ncsn}' value='{$ncsn}' class='bbv' onChange=bbv() $ckecked><label for='c{$ncsn}'>$nc_title</label></span> ";
         }
 
@@ -174,7 +181,7 @@ class Tools
         return $main;
     }
 
-    //取得所有類別標題
+    //取得所有類別標題（已跳脫，可直接輸出）
     public static function get_all_news_cate($ncsn_arr_str = '')
     {
         global $xoopsDB;
@@ -188,7 +195,7 @@ class Tools
 
         while (list($ncsn, $nc_title) = $xoopsDB->fetchRow($result)) {
             if (empty($ncsn_arr_str) or in_array($ncsn, $ncsn_arr)) {
-                $data[$ncsn] = $nc_title;
+                $data[$ncsn] = \MyTextSanitizer::getInstance()->htmlSpecialChars($nc_title);
             }
         }
 

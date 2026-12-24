@@ -134,6 +134,15 @@ class Tadnews
     //內容常是 HTML 或 XML 的文件（例如校務系統匯出的 .xls），瀏覽器不會當成網頁執行，不套用預設清單以免誤擋
     private const DOCUMENT_EXTS = ['doc', 'xls', 'ppt', 'txt', 'csv', 'kml', 'gpx'];
 
+    //封面圖樣式可以選的值，與編輯表單（fragment3.tpl）的選項相同
+    private const PIC_CSS_OPTIONS = [
+        'border_style'        => ['solid', 'dashed', 'double', 'dotted', 'groove', 'ridge', 'inset', 'outset', 'none'],
+        'float'               => ['left', 'right', 'none'],
+        'background_repeat'   => ['no-repeat', 'repeat', 'repeat-x', 'repeat-y'],
+        'background_position' => ['left top', 'left center', 'left bottom', 'right top', 'right center', 'right bottom', 'center top', 'center center', 'center bottom'],
+        'background_size'     => ['contain', 'cover'],
+    ];
+
     public $kind = 'news'; //news,page,mixed
     public $now;
     public $today;
@@ -174,6 +183,7 @@ class Tadnews
     private $uid;
     private $groups = [];
     private $cate_enable_group; //各分類開放閱讀的群組，首次使用時才讀取
+    private bool $code_removed = false; //這次存檔是否移除了內文裡的程式碼
 
     //建構函數
     public function __construct($uid = null, $groups = null)
@@ -384,7 +394,7 @@ class Tadnews
             $description = $all['description'];
             $file_name   = $all['file_name'];
 
-            $style_set = ('db' === $style) ? $description : $style;
+            $style_set = htmlspecialchars((string) ('db' === $style ? $description : $style), ENT_QUOTES, _CHARSET, false);
             //die($style_set);
 
             if (empty($style_set) and !$only_url) {
@@ -470,6 +480,7 @@ class Tadnews
             $result2 = Utility::query($sql2, 'i', [$this->view_ncsn]) or Utility::web_error($sql2, __FILE__, __LINE__);
 
             list($not_news, $show_cate_title) = $xoopsDB->fetchRow($result2);
+            $show_cate_title                  = \MyTextSanitizer::getInstance()->htmlSpecialChars($show_cate_title);
 
             $kind = ($not_news) ? 'page' : 'news';
             $this->set_news_kind($kind);
@@ -969,7 +980,7 @@ class Tadnews
                 $all_news[$i]['chkbox']          = $chkbox;
                 $all_news[$i]['today_pic']       = $today_pic;
                 $all_news[$i]['link_page']       = $link_page;
-                $all_news[$i]['passwd']          = $passwd;
+                $all_news[$i]['passwd']          = htmlspecialchars((string) $passwd, ENT_QUOTES, _CHARSET);
                 $all_news[$i]['enable_txt']      = $enable_txt;
                 $all_news[$i]['pic']             = $pic;
 
@@ -983,7 +994,7 @@ class Tadnews
             }
             $all_news[$i]['nsn']             = $nsn;
             $all_news[$i]['ncsn']            = $ncsn;
-            $all_news[$i]['cate_name']       = $cate_name;
+            $all_news[$i]['cate_name']       = 'app' === $mode ? $cate_name : $myts->htmlSpecialChars($cate_name);
             $all_news[$i]['post_date']       = $post_date;
             $all_news[$i]['prefix_tag']      = $prefix_tag;
             $all_news[$i]['need_sign']       = $need_sign;
@@ -1068,7 +1079,8 @@ class Tadnews
             }
 
             $xoopsTpl->assign('fb_title', $all_news[0]['news_title']);
-            $xoopsTpl->assign('fb_description', mb_substr(strip_tags(str_replace(["\r", "\n"], '', $all_news[0]['content'])), 0, 300, _CHARSET));
+            //佈景會把這段文字直接放進 meta 標籤，引號要先跳脫；內文裡原有的 HTML 實體不重複跳脫
+            $xoopsTpl->assign('fb_description', htmlspecialchars(mb_substr(strip_tags(str_replace(["\r", "\n"], '', $all_news[0]['content'])), 0, 300, _CHARSET), ENT_QUOTES, _CHARSET, false));
             $xoopsTpl->assign('fb_image', $all_news[0]['image_big']);
             $xoopsTpl->assign('xoops_pagetitle', $all_news[0]['news_title']);
         }
@@ -1235,7 +1247,7 @@ class Tadnews
             $all_news[$i]['pic_w']    = $pic_w;
             $all_news[$i]['show_pic'] = $this->cover_use;
             $all_news[$i]['pic']      = $pic;
-            $all_news[$i]['nc_title'] = $nc_title;
+            $all_news[$i]['nc_title'] = $myts->htmlSpecialChars($nc_title);
             $all_news[$i]['ncsn']     = $ncsn;
             $all_news[$i]['news']     = $subnews;
             $all_news[$i]['rowspan']  = $j + 1;
@@ -1471,6 +1483,7 @@ class Tadnews
         }
 
         $ok_cat = Tools::chk_user_cate_power();
+        $myts   = \MyTextSanitizer::getInstance();
 
         $and_not_news = (null === $not_news or '' === $not_news) ? '' : "and not_news='{$not_news}'";
 
@@ -1497,7 +1510,7 @@ class Tadnews
 
                 $selected = ($v == $ncsn) ? 'selected' : '';
                 $color    = ('1' == $not_news) ? 'red' : 'black';
-                $option .= "<option value='{$ncsn}' style='color:{$color};' $selected>{$left}{$nc_title}</option>";
+                $option .= "<option value='{$ncsn}' style='color:{$color};' $selected>{$left}{$myts->htmlSpecialChars($nc_title)}</option>";
                 $option .= $this->get_tad_news_cate_option($ncsn, $level, $v, true, $this_ncsn, $no_self, $not_news);
             }
         } else {
@@ -1517,7 +1530,7 @@ class Tadnews
 
                 $selected = ($v == $ncsn) ? 'selected' : '';
                 $color    = ('1' == $not_news) ? 'red' : 'black';
-                $option .= "<option value='{$ncsn}' style='padding-left: {$left}px;color:{$color};' $selected>{$nc_title}</option>";
+                $option .= "<option value='{$ncsn}' style='padding-left: {$left}px;color:{$color};' $selected>{$myts->htmlSpecialChars($nc_title)}</option>";
             }
         }
 
@@ -2019,14 +2032,14 @@ class Tadnews
         $nsn          = (!isset($DBV['nsn'])) ? $nsn : $DBV['nsn'];
         $ncsn         = (!isset($DBV['ncsn'])) ? $def_ncsn : $DBV['ncsn'];
         $cate         = $this->get_tad_news_cate($ncsn);
-        $news_title   = (!isset($DBV['news_title'])) ? '' : $DBV['news_title'];
+        $news_title   = (!isset($DBV['news_title'])) ? '' : $myts->htmlSpecialChars($DBV['news_title']);
         $news_content = (!isset($DBV['news_content'])) ? '' : $DBV['news_content'];
         $start_day    = (!isset($DBV['start_day']) or '0000-00-00 00:00:00' === $DBV['start_day']) ? date('Y-m-d H:i:s', xoops_getUserTimestamp(time())) : $DBV['start_day'];
         $end_day      = (!isset($DBV['end_day']) or '0000-00-00 00:00:00' === $DBV['end_day']) ? null : $DBV['end_day'];
         $enable       = (!isset($DBV['enable'])) ? '' : $DBV['enable'];
         $uid          = (!isset($DBV['uid'])) ? $this->uid : $DBV['uid'];
 
-        $passwd          = (!isset($DBV['passwd'])) ? '' : $DBV['passwd'];
+        $passwd          = (!isset($DBV['passwd'])) ? '' : htmlspecialchars($DBV['passwd'], ENT_QUOTES, _CHARSET);
         $enable_group    = (!isset($DBV['enable_group'])) ? '' : explode(',', $DBV['enable_group']);
         $have_read_group = (!isset($DBV['have_read_group'])) ? '' : explode(',', $DBV['have_read_group']);
 
@@ -2109,7 +2122,7 @@ class Tadnews
         //creat_cate_group
         $new_cate_input  = empty($cate_num) ? _TADNEWS_NAME : '';
         $creat_new_cate  = empty($cate_num) ? _TADNEWS_CREAT_FIRST_CATE : _TADNEWS_CREAT_NEWS_CATE;
-        $creat_cate_tool = ($this->chk_news_power(implode(',', (Array) $this->tadnewsConfig['creat_cate_group']))) ? 1 : 0;
+        $creat_cate_tool = $this->can_creat_cate() ? 1 : 0;
 
         if (!empty($this->tadnewsConfig['use_top_group'])) {
             $use_top_tool = ($this->chk_news_power(implode(',', (Array) $this->tadnewsConfig['use_top_group']))) ? 1 : 0;
@@ -2292,7 +2305,7 @@ class Tadnews
             $description = $all['description'];
             $file_name   = $all['file_name'];
 
-            $style_set = ('db' === $style) ? $description : $style;
+            $style_set = htmlspecialchars((string) ('db' === $style ? $description : $style), ENT_QUOTES, _CHARSET, false);
 
             if (empty($style) and !$only_url) {
                 return;
@@ -2330,6 +2343,7 @@ class Tadnews
             $css['margin']              = '4';
             $css['background_size']     = 'cover';
         } else {
+            $set    = [];
             $cssArr = explode(';', $pic_css);
             foreach ($cssArr as $css_set) {
                 if (!empty($css_set) and false !== mb_strpos($css_set, ':')) {
@@ -2339,20 +2353,38 @@ class Tadnews
                     $set[$k]     = $v;
                 }
             }
-            $css['width']  = null === $set['width'] ? null : str_replace('px', '', $set['width']);
-            $css['height'] = null === $set['height'] ? null : str_replace('px', '', $set['height']);
-            if (null !== $set['border']) {
-                list($borderwidth, $borderstyle, $bordercolor) = explode(' ', $set['border']);
-                $css['border_width']                           = null === $borderwidth ? null : str_replace('px', '', $borderwidth);
-                $css['border_style']                           = null === $borderstyle ? null : $borderstyle;
-                $css['border_color']                           = null === $bordercolor ? null : $bordercolor;
-            }
+            $border                     = explode(' ', $set['border'] ?? '', 3);
+            $css['width']               = str_replace('px', '', $set['width'] ?? '');
+            $css['height']              = str_replace('px', '', $set['height'] ?? '');
+            $css['border_width']        = str_replace('px', '', $border[0]);
+            $css['border_style']        = $border[1] ?? '';
+            $css['border_color']        = $border[2] ?? '';
+            $css['background_position'] = $set['background-position'] ?? '';
+            $css['background_repeat']   = $set['background-repeat'] ?? '';
+            $css['float']               = $set['float'] ?? '';
+            $css['margin']              = str_replace('px', '', $set['margin'] ?? '');
+            $css['background_size']     = $set['background-size'] ?? '';
+        }
 
-            $css['background_position'] = null === $set['background-position'] ? null : $set['background-position'];
-            $css['background_repeat']   = null === $set['background-repeat'] ? null : $set['background-repeat'];
-            $css['float']               = null === $set['float'] ? null : $set['float'];
-            $css['margin']              = null === $set['margin'] ? null : str_replace('px', '', $set['margin']);
-            $css['background_size']     = null === $set['background-size'] ? null : $set['background-size'];
+        return $this->check_pic_css($css);
+    }
+
+    //封面圖樣式只收數字、顏色與表單上的選項，其他內容當成沒有設定（這些值會直接輸出在網頁的 style 裡）
+    private function check_pic_css($set): array
+    {
+        $css = [];
+        foreach (['width', 'height', 'border_width', 'margin', 'border_color', ...array_keys(self::PIC_CSS_OPTIONS)] as $name) {
+            $value = $set[$name] ?? '';
+            $value = is_scalar($value) ? trim((string) $value) : '';
+            if ('border_color' === $name) {
+                $value = str_replace(' ', '', $value);
+                $ok    = preg_match('/^(?:#[0-9a-f]{3,8}|[a-z]+|rgba?\([\d.,%]+\))$/iD', $value);
+            } elseif (isset(self::PIC_CSS_OPTIONS[$name])) {
+                $ok = in_array($value, self::PIC_CSS_OPTIONS[$name], true);
+            } else {
+                $ok = preg_match('/^-?\d+(?:\.\d+)?$/D', $value);
+            }
+            $css[$name] = $ok ? $value : null;
         }
 
         return $css;
@@ -2400,14 +2432,15 @@ class Tadnews
         return in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), self::DOCUMENT_EXTS, true) ? '' : self::DEFAULT_UPLOAD_DENY;
     }
 
-    //儲存後回到文章；有附檔沒存成功時顯示原因
+    //儲存後回到文章；內文移除過程式碼，或有附檔沒存成功時顯示說明
     private function back_to_news($ncsn, $nsn, $file_error = '')
     {
         $cate = $this->get_tad_news_cate($ncsn);
         $page = ('1' == $cate['not_news']) ? 'page' : 'index';
         $url  = XOOPS_URL . "/modules/tadnews/{$page}.php?ncsn={$ncsn}&nsn={$nsn}";
-        if ('' !== $file_error) {
-            redirect_header($url, 5, $file_error);
+        $message = implode('<br>', array_filter([$this->code_removed ? _TADNEWS_CODE_REMOVED : '', $file_error]));
+        if ('' !== $message) {
+            redirect_header($url, 5, $message);
         }
         header("location: {$url}");
         exit;
@@ -2458,7 +2491,7 @@ class Tadnews
         //若是頁籤模式
         if (1 == $tab_mode) {
 
-            $tabs_content0                  = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][0]));
+            $tabs_content0                  = $this->clean_content($_POST['tab_content'][0] ?? '');
             $tab_data_arr['tab_content'][0] = $tabs_content0;
 
             $tabs_content = "<link rel='stylesheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css' type='text/css'>\n";
@@ -2473,7 +2506,7 @@ class Tadnews
                 $tab_data_arr['tab_title'][$tab_key] = $tab_val;
                 $tab_title_div .= '<li>' . htmlspecialchars((string) $tab_val, ENT_QUOTES, _CHARSET) . '</li>';
 
-                $tab_content_key                       = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][$tab_key]));
+                $tab_content_key                       = $this->clean_content($_POST['tab_content'][$tab_key] ?? '');
                 $tab_data_arr['tab_content'][$tab_key] = $tab_content_key;
 
                 $tab_content_div .= "
@@ -2504,7 +2537,7 @@ class Tadnews
             ";
             $news_content = $tabs_content;
         } else {
-            $news_content = Tools::ensure_responsive_images(Wcag::amend($_POST['news_content']));
+            $news_content = $this->clean_content($_POST['news_content'] ?? '');
         }
         $always_top = (empty($_POST['always_top'])) ? '0' : '1';
         $pic_css    = empty($_POST['pic_css']['use_pic_css']) ? '' : $this->mk_pic_css($_POST['pic_css']);
@@ -2561,10 +2594,38 @@ class Tadnews
         $this->back_to_news($ncsn, $nsn, $file_error);
     }
 
+    //文章內文與頁籤內容存檔前的處理；不是模組管理員的作者，另外移除會執行的程式碼
+    private function clean_content($html): string
+    {
+        //先跳脫屬性裡的角括號，下面的修正才不會把屬性內容當成標籤
+        $html = ContentFilter::neutralize(is_string($html) ? $html : '');
+        $html = Tools::ensure_responsive_images(Wcag::amend($html));
+
+        if (!Tools::is_tadnews_admin()) {
+            $clean = ContentFilter::clean($html);
+            if (ContentFilter::code_removed($html, $clean)) {
+                $this->code_removed = true;
+            }
+            $html = $clean;
+        }
+
+        return ContentFilter::neutralize($html);
+    }
+
+    //目前使用者能不能新增分類（偏好設定「可新增分類的群組」），編輯表單與存檔共用同一個條件
+    private function can_creat_cate(): bool
+    {
+        return $this->chk_news_power(implode(',', (Array) $this->tadnewsConfig['creat_cate_group']));
+    }
+
     //新增資料到tad_news_cate中
     private function creat_tad_news_cate($of_ncsn = '', $new_cate = '', $not_news = '0')
     {
         global $xoopsDB;
+        if (!$this->can_creat_cate()) {
+            redirect_header('index.php', 3, _TADNEWS_NO_ADMIN_POWER);
+            exit;
+        }
         //本方法為 private，token 已由呼叫端 insert_tad_news() / update_tad_news() 檢查過，
         //不可在此再 check() 一次：XoopsSecurity::check() 驗證後預設會清掉 token，第二次必失敗
         $enable_group = $enable_post_group = $setup = $cate = '';
@@ -2636,6 +2697,7 @@ class Tadnews
         if (empty($set)) {
             $pic_css = '';
         } else {
+            $set     = $this->check_pic_css($set);
             $pic_css = '';
             $pic_css .= null === $set['width'] ? '' : "width:{$set['width']}px; ";
             $pic_css .= null === $set['height'] ? '' : "height:{$set['height']}px; ";
@@ -2725,7 +2787,7 @@ class Tadnews
         //若是頁籤模式
         if (1 == $_POST['tab_mode']) {
 
-            $tabs_content0                  = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][0]));
+            $tabs_content0                  = $this->clean_content($_POST['tab_content'][0] ?? '');
             $tab_data_arr['tab_content'][0] = $tabs_content0;
 
             $tabs_content = "<link rel='stylesheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css' type='text/css'>\n";
@@ -2740,7 +2802,7 @@ class Tadnews
                 $tab_data_arr['tab_title'][$tab_key] = $tab_val;
                 $tab_title_div .= '<li>' . htmlspecialchars((string) $tab_val, ENT_QUOTES, _CHARSET) . '</li>';
 
-                $tab_content_key                       = Tools::ensure_responsive_images(Wcag::amend($_POST['tab_content'][$tab_key]));
+                $tab_content_key                       = $this->clean_content($_POST['tab_content'][$tab_key] ?? '');
                 $tab_data_arr['tab_content'][$tab_key] = $tab_content_key;
 
                 $tab_content_div .= "
@@ -2771,7 +2833,7 @@ class Tadnews
             ";
             $news_content = $tabs_content;
         } else {
-            $news_content = Tools::ensure_responsive_images(Wcag::amend($_POST['news_content']));
+            $news_content = $this->clean_content($_POST['news_content'] ?? '');
         }
 
         $start_day = $_POST['page_mode'] == 'not_news' ? date("Y-m-d H:i:s") : (string) $_POST['start_day'];

@@ -35,9 +35,9 @@ function tadnews_cate_show($options)
         $data[] = "{ id:0, pId:0, name:'" . _MB_TADNEWS_NO_CATE . "', url:'" . XOOPS_URL . "/modules/tadnews/index.php?ncsn=0', target:'_self', open:true}";
 
         foreach ($cates['title'] as $ncsn => $title) {
-            $nc_title = addslashes($title);
-            $c        = empty($counter[$ncsn]) ? '' : "({$counter[$ncsn]})";
-            $data[]   = "{ id:{$ncsn}, pId:{$cates['of_ncsn'][$ncsn]}, name:'{$nc_title} {$c}', url:'{$cates['url'][$ncsn]}', open: true ,target:'_self' }";
+            $c      = empty($counter[$ncsn]) ? '' : "({$counter[$ncsn]})";
+            $name   = \XoopsModules\Tadnews\Tools::js_string("{$title} {$c}");
+            $data[] = "{ id:{$ncsn}, pId:{$cates['of_ncsn'][$ncsn]}, name:{$name}, url:'{$cates['url'][$ncsn]}', open: true ,target:'_self' }";
         }
         // Utility::dd($data);
         $json = implode(",\n", (Array) $data);

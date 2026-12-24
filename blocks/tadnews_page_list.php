@@ -37,7 +37,7 @@ function tadnews_page_list($options)
     $block = [
         'ncsn' => $row[0] ?? '',
         'of_ncsn' => $row[1] ?? '',
-        'nc_title' => $row[2] ?? '',
+        'nc_title' => \MyTextSanitizer::getInstance()->htmlSpecialChars($row[2] ?? ''),
     ];
 
     // 遞迴獲取所有層級的分類和文章
@@ -153,6 +153,7 @@ if (!function_exists('block_get_all_not_news_cate')) {
 
         while (list($ncsn, $nc_title) = $xoopsDB->fetchRow($result)) {
             $selected = ($default_ncsn == $ncsn) ? 'selected' : '';
+            $nc_title = \MyTextSanitizer::getInstance()->htmlSpecialChars($nc_title);
             $option .= "<option value='{$ncsn}' style='padding-left: {$left}px' $selected>{$nc_title}</option>";
             $option .= block_get_all_not_news_cate($ncsn, $default_ncsn, $level);
         }

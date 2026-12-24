@@ -44,6 +44,7 @@ function tadnews_focus_news_edit($options)
         $selected = ($options[0] == $nsn) ? 'selected' : '';
         $start_day = mb_substr($start_day, 0, 10);
         $news_title = $myts->htmlSpecialChars($news_title);
+        $nc_title = $myts->htmlSpecialChars($nc_title);
         $option .= "<option value='$nsn' $selected>$start_day [{$nc_title}] $news_title</option>";
     }
     $option .= '</select>';

@@ -94,7 +94,7 @@ class Page
             }
 
             $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_themes_menu') . '` (`of_level`, `position`, `itemname`, `itemurl`, `status`, `target`, `icon`, `link_cate_name`, `link_cate_sn`, `read_group`) VALUES (0, 1, ?, ?, 1, "_self", "", "tadnews_page_cate", ?, "")';
-            Utility::query($sql, 'ssi', [$cate['nc_title'], XOOPS_URL . '/modules/tadnews/page.php?ncsn=' . $ncsn, $ncsn]) or Utility::web_error($sql, __FILE__, __LINE__);
+            Utility::query($sql, 'ssi', [Cate::menu_name($cate['nc_title']), XOOPS_URL . '/modules/tadnews/page.php?ncsn=' . $ncsn, $ncsn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
             //取得最後新增資料的流水編號
             $xoopsDB->getInsertId();
@@ -112,7 +112,7 @@ class Page
         $myts    = \MyTextSanitizer::getInstance();
         $tab_div = [];
         while (list($data_value, $data_sort) = $xoopsDB->fetchRow($result)) {
-            $tab_div[$data_sort] = $data_value;
+            $tab_div[$data_sort] = $myts->htmlSpecialChars($data_value);
         }
         $xoopsTpl->assign('ncsn', $ncsn);
         $xoopsTpl->assign('nsn', $nsn);
@@ -156,17 +156,16 @@ class Page
         $myts          = \MyTextSanitizer::getInstance();
         $tab_title_div = $tab_content_div = '';
         while (list($data_name, $data_value, $data_sort) = $xoopsDB->fetchRow($result)) {
-            if ($data_sort == 0) {
+            if ('tab_title' === $data_name) {
+                //編號 0 是頁籤上方的內容，沒有標題
+                $tab_title_div .= $data_sort == 0 ? '' : '<li>' . htmlspecialchars((string) $data_value, ENT_QUOTES, _CHARSET) . '</li>';
+            } elseif ($data_sort == 0) {
                 $news_content = $data_value;
             } else {
-                if ('tab_title' === $data_name) {
-                    $tab_title_div .= "<li>$data_value</li>";
-                } else {
-                    $tab_content_div .= "
+                $tab_content_div .= "
                 <div>
                     {$data_value}
                 </div>";
-                }
             }
         }
 

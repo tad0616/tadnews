@@ -34,3 +34,4 @@ define('_TADNEWS_CREAT_NEWS_CATE', 'Creat a sub-category under left category');
 define('_TADNEWS_PREFIX_TAG', 'Prefix');
 define('_TADNEWS_NEED_LOGIN', 'Need login, and only "%s" groups can read.');
 define('_TADNEWS_TABS_SORT', 'Change tab ordering');
+define('_TADNEWS_CODE_REMOVED', 'Code that is not allowed in articles (such as script, style or form fields) was removed automatically. Everything else was saved.');

@@ -5,7 +5,7 @@
             <{if $cate.nc_title|default:false}>
                 <thead>
                     <tr>
-                        <th><{$cate.nc_title}></th>
+                        <th><{$cate.nc_title|escape}></th>
                     </tr>
                 </thead>
             <{/if}>

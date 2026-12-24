@@ -3,7 +3,6 @@ use Xmf\Request;
 use XoopsModules\Tadnews\Cate;
 use XoopsModules\Tadnews\Page;
 use XoopsModules\Tadnews\Tools;
-use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 $GLOBALS['xoopsOption']['template_main'] = 'tadnews_page.tpl';
@@ -71,12 +70,7 @@ switch ($op) {
 }
 
 /*-----------秀出結果區--------------*/
-$categoryHelper = new CategoryHelper('tad_news_cate', 'ncsn', 'of_ncsn', 'nc_title');
-$arr            = $categoryHelper->getCategoryPath($ncsn, 'tad_news');
-
-$path = Utility::tad_breadcrumb($ncsn, $arr, 'page.php', 'ncsn', 'nc_title', $news_title);
-
-$xoopsTpl->assign('breadcrumb', $path);
+$xoopsTpl->assign('breadcrumb', Cate::breadcrumb($ncsn, 'page.php', $news_title));
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tadnews_adm', $tadnews_adm);

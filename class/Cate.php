@@ -2,6 +2,7 @@
 
 namespace XoopsModules\Tadnews;
 
+use Xmf\Request;
 use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
@@ -13,6 +14,9 @@ use XoopsModules\Tadtools\Ztree;
  */
 class Cate
 {
+    //分類的顯示設定項目，值只有 0 與 1
+    private const SETUP_KEYS = ['only_title', 'title', 'tool', 'comm', 'nav', 'breadcrumbs'];
+
     //列出所有tad_news資料（$kind="news","page"）
     public static function list_tad_news($the_ncsn = '0', $kind = 'news', $show_uid = '')
     {
@@ -153,6 +157,41 @@ class Cate
         return false;
     }
 
+    //表單送出的分類顯示設定；項目名稱會變成樣板變數的名稱，只收已知的項目
+    private static function get_post_setup(): string
+    {
+        $post  = Request::getArray('setup', [], 'POST');
+        $setup = [];
+        foreach (self::SETUP_KEYS as $key) {
+            if (isset($post[$key])) {
+                $setup[] = $key . '=' . (empty($post[$key]) ? 0 : 1);
+            }
+        }
+
+        return implode(';', $setup);
+    }
+
+    //佈景選單的名稱會原樣輸出，只留純文字（與 TadThemes 的選單設定相同）
+    public static function menu_name($nc_title): string
+    {
+        return mb_substr(trim(strip_tags((string) $nc_title)), 0, 255);
+    }
+
+    //分類路徑導覽；TadTools 的 tad_breadcrumb() 會原樣輸出名稱，要先跳脫（路徑的第一項是首頁圖示，不處理）
+    public static function breadcrumb($ncsn, $page, $news_title = '')
+    {
+        $myts           = \MyTextSanitizer::getInstance();
+        $categoryHelper = new CategoryHelper('tad_news_cate', 'ncsn', 'of_ncsn', 'nc_title');
+        $path           = $categoryHelper->getCategoryPath($ncsn, 'tad_news');
+        foreach ($path as $path_ncsn => $cate) {
+            if (!empty($path_ncsn)) {
+                $path[$path_ncsn]['nc_title'] = $myts->htmlSpecialChars($cate['nc_title'] ?? '');
+            }
+        }
+
+        return Utility::tad_breadcrumb($ncsn, $path, $page, 'ncsn', 'nc_title', $myts->htmlSpecialChars($news_title));
+    }
+
     //新增資料到tad_news_cate中
     public static function insert_tad_news_cate()
     {
@@ -164,11 +203,7 @@ class Cate
             $enable_group = implode(',', $_POST['enable_group']);
         }
         $enable_post_group = isset($_POST['enable_post_group']) ? implode(',', (Array) $_POST['enable_post_group']) : '1';
-        $setup             = '';
-        foreach ($_POST['setup'] as $key => $val) {
-            $setup .= "{$key}=$val;";
-        }
-        $setup = mb_substr($setup, 0, -1);
+        $setup             = self::get_post_setup();
 
         $of_ncsn  = (int) $_POST['of_ncsn'];
         $sort     = (int) $_POST['sort'];
@@ -329,7 +364,7 @@ class Cate
         $setup             = (!isset($DBV['setup'])) ? '' : $DBV['setup'];
         //setup 各項的預設值：新分類的 setup 是空的，樣板卻直接讀這些變數會噴 Undefined array key。
         //一律給空字串，與原本「變數未定義」時的判斷結果相同（'' != '0' 為真、'' == '1' 為假），畫面不變
-        foreach (['only_title', 'title', 'tool', 'nav', 'breadcrumbs'] as $set_key) {
+        foreach (self::SETUP_KEYS as $set_key) {
             $xoopsTpl->assign($set_key, '');
         }
 
@@ -340,7 +375,9 @@ class Cate
                 continue;
             }
             list($set_name, $set_val) = explode('=', $set, 2);
-            $xoopsTpl->assign($set_name, $set_val);
+            if (in_array($set_name, self::SETUP_KEYS, true)) {
+                $xoopsTpl->assign($set_name, $set_val);
+            }
         }
 
         $cate_op = (empty($ncsn)) ? 'insert_tad_news_cate' : 'update_tad_news_cate';
@@ -365,7 +402,7 @@ class Cate
         $xoopsTpl->assign('cate_select', $cate_select);
         $xoopsTpl->assign('sort', $sort);
         $xoopsTpl->assign('ncsn', $ncsn);
-        $xoopsTpl->assign('nc_title', $nc_title);
+        $xoopsTpl->assign('nc_title', \MyTextSanitizer::getInstance()->htmlSpecialChars($nc_title));
         $xoopsTpl->assign('enable_group', $enable_group);
         $xoopsTpl->assign('enable_post_group', $enable_post_group);
         $xoopsTpl->assign('pic', $pic);
@@ -393,11 +430,7 @@ class Cate
             $enable_group = implode(',', (Array) $_POST['enable_group']);
         }
         $enable_post_group = implode(',', (Array) $_POST['enable_post_group']);
-        $setup             = '';
-        foreach ($_POST['setup'] as $key => $val) {
-            $setup .= "{$key}=$val;";
-        }
-        $setup = mb_substr($setup, 0, -1);
+        $setup             = self::get_post_setup();
 
         $of_ncsn  = (int) $_POST['of_ncsn'];
         $not_news = (int) $_POST['not_news'];
@@ -419,7 +452,7 @@ class Cate
             $RowsNum = $xoopsDB->getRowsNum($result);
             if ($RowsNum > 0) {
                 $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes_menu') . '` SET `itemname`=? WHERE `link_cate_name`=\'tadnews_page_cate\' AND `link_cate_sn`=?';
-                Utility::query($sql, 'si', [$nc_title, $ncsn]) or Utility::web_error($sql, __FILE__, __LINE__);
+                Utility::query($sql, 'si', [self::menu_name($nc_title), $ncsn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
             }
         }
@@ -448,11 +481,10 @@ class Cate
         $result = Utility::query($sql, 's', [$not_news]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         while (list($ncsn, $of_ncsn, $nc_title) = $xoopsDB->fetchRow($result)) {
-            $nc_title = addslashes($nc_title);
-
             $font_style      = $def_ncsn == $ncsn ? ", font:{'background-color':'yellow', 'color':'black'}" : '';
             $display_counter = empty($cate_count[$ncsn]) ? '' : " ({$cate_count[$ncsn]})";
-            $data[]          = "{ id:{$ncsn}, pId:{$of_ncsn}, name:'{$nc_title}{$display_counter}', url:'{$page}?ncsn={$ncsn}', open: true ,target:'_self' {$font_style}}";
+            $name            = Tools::js_string($nc_title . $display_counter);
+            $data[]          = "{ id:{$ncsn}, pId:{$of_ncsn}, name:{$name}, url:'{$page}?ncsn={$ncsn}', open: true ,target:'_self' {$font_style}}";
         }
 
         $json = implode(",\n", (Array) $data);

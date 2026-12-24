@@ -62,7 +62,7 @@ class Sign
             $i++;
         }
 
-        $xoopsTpl->assign('news_title', sprintf(_MD_TADNEWS_SIGN_LOG, $news['news_title']));
+        $xoopsTpl->assign('news_title', sprintf(_MD_TADNEWS_SIGN_LOG, \MyTextSanitizer::getInstance()->htmlSpecialChars($news['news_title'])));
         $xoopsTpl->assign('nsn', $nsn);
         $xoopsTpl->assign('sign', $sign);
     }

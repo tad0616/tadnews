@@ -32,7 +32,7 @@ if (!$tpl->is_cached('db:tadnews_rss.tpl')) {
     $Tadnews->set_cover(false);
     $all_news = $Tadnews->get_news('return');
 
-    $all_news['nc_title'] = empty($ncsn) ? _MD_TADNEWS_ALL_CATE : $cate['nc_title'];
+    $all_news['nc_title'] = empty($ncsn) ? _MD_TADNEWS_ALL_CATE : htmlspecialchars((string) ($cate['nc_title'] ?? ''), ENT_QUOTES);
 
     if (is_array($all_news['page'])) {
         $sitename = htmlspecialchars($xoopsConfig['sitename'], ENT_QUOTES);
