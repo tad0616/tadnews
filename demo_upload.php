@@ -17,7 +17,10 @@ $files_sn = Request::getInt('files_sn');
 $nsn = Request::getInt('nsn');
 
 if ('get_pic' === $op) {
-    echo $TadUpFiles->get_pic_file('images', 'url', $files_sn);
+    //只傳回封面圖，否則帶任意 files_sn 就能取得別人文章的圖片網址
+    if ($Tadnews->can_view_cover($files_sn)) {
+        echo $TadUpFiles->get_pic_file('images', 'url', $files_sn);
+    }
 } else {
     if (empty($nsn)) {
         $rand = mt_rand(0, 9999);

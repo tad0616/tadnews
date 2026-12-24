@@ -18,6 +18,7 @@ define('_TADNEWS_NP_SUBMIT', 'Next');
 define('_TADNEWS_SIGN_OK', 'You have read in %s');
 define('_TADNEWS_I_HAVE_READ', 'I have read.');
 define('_TADNEWS_DOWNLOAD_AFTER_READ', 'You can download files after read.');
+define('_TADNEWS_NO_DOWNLOAD_POWER', 'You cannot download this file right now. You may need to log in or enter the article password, or the article may no longer be available.');
 define('_TADNEWS_NO_ADMIN_POWER', 'You aren\'t authorized to manage this news.');
 define('_TADNEWS_NO_CATE', 'NO Category');
 define('_TADNEWS_ALL_OK', 'All');

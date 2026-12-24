@@ -1,3 +1,15 @@
+TadNews 5.6 (Unreleased)
+====================================
+1. Attachments of group-restricted, password-protected, disabled, scheduled, or expired articles can now be downloaded only by people who can view the article
+2. Fixed category lists and blocks showing attachments to people without permission to read the article
+3. Fixed category news and tabbed news blocks, the category-mode home page, and custom page lists showing titles of group-restricted articles
+4. Fixed news blocks on other modules' pages showing group-restricted articles to administrators of those modules
+5. Fixed articles that contain only a URL redirecting people without permission to read them
+6. Fixed the app API returning disabled articles
+7. Fixed site search listing articles that the user cannot read, expired articles, and articles not yet published; password-protected articles are now matched by title only
+8. Fixed the search box in news blocks matching the text of articles that the user cannot read or that are password-protected
+9. Fixed the previous and next links of articles and custom pages pointing to articles that the user cannot read, disabled articles, and expired articles
+
 TadNews 5.5 (Released 2026-12-16)
 ====================================
 1. Added pause button position setting to the marquee block

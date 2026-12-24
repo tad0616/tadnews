@@ -1,7 +1,6 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadnews\Tadnews;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 
 /*-----------引入檔案區--------------*/
@@ -21,9 +20,7 @@ $date = checkdate($month, 1, $year) ? $date : date('Y-m');
 switch ($op) {
     //下載檔案
     case 'tufdl':
-        $TadUpFiles = new TadUpFiles('tadnews');
-
-        $TadUpFiles->add_file_counter($files_sn, false);
+        $Tadnews->download_file($files_sn);
         exit;
 
     default:

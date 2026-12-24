@@ -4,7 +4,6 @@ use XoopsModules\Tadnews\Cate;
 use XoopsModules\Tadnews\Page;
 use XoopsModules\Tadnews\Tools;
 use XoopsModules\Tadtools\CategoryHelper;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 $GLOBALS['xoopsOption']['template_main'] = 'tadnews_page.tpl';
@@ -23,8 +22,7 @@ $news_title = '';
 switch ($op) {
     //下載檔案
     case 'tufdl':
-        $TadUpFiles = new TadUpFiles('tadnews');
-        $TadUpFiles->add_file_counter($files_sn, false);
+        $Tadnews->download_file($files_sn);
         exit;
 
     //刪除資料

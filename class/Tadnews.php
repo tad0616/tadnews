@@ -166,6 +166,7 @@ class Tadnews
     private $tadnewsConfig;
     private $uid;
     private $groups = [];
+    private $cate_enable_group; //各分類開放閱讀的群組，首次使用時才讀取
 
     //建構函數
     public function __construct($uid = null, $groups = null)
@@ -423,6 +424,8 @@ class Tadnews
         global $xoopsDB, $xoopsTpl, $xoTheme, $tadnews_adm;
         if ($admin) {
             $tadnews_adm = $admin;
+        } elseif (!isset($tadnews_adm)) {
+            $tadnews_adm = Tools::is_tadnews_admin();
         }
 
         $rating_js = '';
@@ -444,11 +447,13 @@ class Tadnews
             $this->add_counter($this->view_nsn);
 
             //找出相關資訊
-            $sql2    = 'SELECT `ncsn`, `news_content` FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `nsn`=?';
+            $sql2    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `nsn`=?';
             $result2 = Utility::query($sql2, 'i', [$this->view_nsn]) or Utility::web_error($sql2, __FILE__, __LINE__);
 
-            list($ncsn, $news_content) = $xoopsDB->fetchRow($result2);
-            if ($redirect = $this->only_url($news_content, $this->view_nsn)) {
+            $view_news = $xoopsDB->fetchArray($result2);
+            $ncsn      = empty($view_news) ? null : $view_news['ncsn'];
+            //內文只有網址的文章會直接轉址，要先確認看得到文章，否則等於洩漏內文
+            if ($this->can_view_news($view_news) && ($redirect = $this->only_url($view_news['news_content'], $this->view_nsn))) {
                 header("location: {$redirect}");
                 exit;
             }
@@ -695,7 +700,9 @@ class Tadnews
             //Utility::getPageBar() 以字串形式再跑一次，無法用預處理，故在此逐層跳脫：
             //先 escape 引號與反斜線防注入，再跳脫 LIKE 的萬用字元 % 與 _
             $keyword     = addcslashes($xoopsDB->escape($this->keyword), '%_');
-            $and_keyword = "and (`news_title` like '%{$keyword}%' or `news_content` like '%{$keyword}%')";
+            //規則同站內搜尋；看不到的文章也不能計入總數，否則可以用關鍵字試探內容
+            $power       = $this->get_search_power_sql();
+            $and_keyword = "and {$power['read']} and (`news_title` like '%{$keyword}%' or ({$power['content']} and `news_content` like '%{$keyword}%'))";
         } else {
             $and_keyword = '';
         }
@@ -1114,14 +1121,14 @@ class Tadnews
             $pic = (empty($cate_pic)) ? XOOPS_URL . '/modules/tadnews/images/no_cover.png' : XOOPS_URL . "/uploads/tadnews/cate/{$cate_pic}";
 
             $and_enable = (1 == $this->show_enable) ? "and enable='1'" : '';
+            $and_power  = $this->news_power_sql($ncsn);
 
             $cols2   = (is_numeric($this->summary_num) and !empty($this->summary_num)) ? '*' : '`nsn`, `ncsn`, `news_title`, `start_day`, `end_day`, `enable`, `uid`, `passwd`, `enable_group`, `counter`, `prefix_tag`, `always_top`, `always_top_date`, `have_read_group`, `page_sort`';
-            $sql2    = ('page' === $this->kind) ? "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable order by page_sort" : "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable and start_day < '" . $this->today . "' and (end_day > '" . $this->today . "' or end_day='0000-00-00 00:00:00') order by always_top desc , start_day desc limit 0," . $this->show_num;
+            $sql2    = ('page' === $this->kind) ? "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable $and_power order by page_sort" : "select {$cols2} from " . $xoopsDB->prefix('tad_news') . " where ncsn='{$ncsn}' $and_enable $and_power and start_day < '" . $this->today . "' and (end_day > '" . $this->today . "' or end_day='0000-00-00 00:00:00') order by always_top desc , start_day desc limit 0," . $this->show_num;
             $result2 = $xoopsDB->query($sql2) or Utility::web_error($sql2, __FILE__, __LINE__);
 
-            $j               = 0;
-            $subnews         = [];
-            $only_title_cate = [];
+            $j       = 0;
+            $subnews = [];
 
             $myts = \MyTextSanitizer::getInstance();
             while (false !== ($news = $xoopsDB->fetchArray($result2))) {
@@ -1284,13 +1291,65 @@ class Tadnews
         return false;
     }
 
+    //文章限定群組的查詢條件，規則同 chk_news_power()，作者與可管理該分類文章的人不受限（不指定分類時 $ncsn 傳 0）
+    //寫在查詢裡而不是取出後再略過，顯示篇數才不會被看不到的文章佔掉
+    private function news_power_sql($ncsn, $alias = '')
+    {
+        if ($this->can_manage_news(['uid' => 0, 'ncsn' => $ncsn])) {
+            return '';
+        }
+
+        $where = ["{$alias}enable_group in('', '0')"];
+        foreach ($this->groups as $gid) {
+            $where[] = 'find_in_set(' . (int) $gid . ", {$alias}enable_group)";
+        }
+        if (!empty($this->uid)) {
+            $where[] = "{$alias}uid=" . (int) $this->uid;
+        }
+
+        return 'and (' . implode(' or ', $where) . ')';
+    }
+
+    //目前使用者可閱讀的分類（read，0 為不分類），以及沒有閱讀權限、但開放看標題的分類（title）
+    private function get_power_ncsn()
+    {
+        global $xoopsDB;
+
+        $ncsn   = ['read' => [0], 'title' => []];
+        $sql    = 'SELECT `ncsn`, `enable_group`, `setup` FROM `' . $xoopsDB->prefix('tad_news_cate') . '`';
+        $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        while (false !== ($cate = $xoopsDB->fetchArray($result))) {
+            if ($this->chk_cate_power($cate['enable_group'])) {
+                $ncsn['read'][] = (int) $cate['ncsn'];
+            } elseif (false !== mb_strpos((string) $cate['setup'], 'only_title=1')) {
+                $ncsn['title'][] = (int) $cate['ncsn'];
+            }
+        }
+
+        return $ncsn;
+    }
+
+    //站內搜尋與區塊搜尋框的查詢條件：read 為目前使用者打得開的文章（規則同 get_news()），content 為可以比對內文的文章
+    //有密碼、或分類只開放標題的文章只能比對標題，否則可以用關鍵字試探內文
+    public function get_search_power_sql()
+    {
+        $ncsn      = $this->get_power_ncsn();
+        $all_ncsn  = implode(',', array_merge($ncsn['read'], $ncsn['title']));
+        $read_ncsn = implode(',', $ncsn['read']);
+
+        return [
+            'read'    => "enable='1' and start_day < '{$this->today}' and (end_day >= '{$this->today}' or end_day='0000-00-00 00:00:00') and ncsn in({$all_ncsn}) " . $this->news_power_sql(0),
+            'content' => "passwd in('', '0') and ncsn in({$read_ncsn})",
+        ];
+    }
+
     //新聞編輯工具
     private function admin_tool($uid, $nsn, $counter = '', $ncsn = '', $have_read_group = '', $enable_post_group = '')
     {
         global $xoopsUser, $tadnews_adm;
         //判斷是否對該模組有管理權限
         if (!isset($tadnews_adm)) {
-            $tadnews_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
+            $tadnews_adm = Tools::is_tadnews_admin();
         }
 
         if (empty($enable_post_group)) {
@@ -1395,7 +1454,7 @@ class Tadnews
         global $xoopsDB, $xoopsUser, $tadnews_adm;
         //判斷是否對該模組有管理權限
         if (!isset($tadnews_adm)) {
-            $tadnews_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
+            $tadnews_adm = Tools::is_tadnews_admin();
         }
 
         $ok_cat = Tools::chk_user_cate_power();
@@ -1548,20 +1607,144 @@ class Tadnews
             return;
         }
 
+        //看不到文章內容的人，也看不到附檔（單篇、列表、區塊與 App 介面都由此取得附檔）
+        $news = $this->get_tad_news($nsn);
+        if (!$this->can_view_news($news)) {
+            return;
+        }
+
         $this->TadUpFiles->set_col('nsn', $nsn);
         $files = $this->TadUpFiles->show_files('upfile', true, $mode, true, false, null, XOOPS_URL . '/modules/tadnews/index.php', null, 0);
         //上傳表單name, 是否縮圖, 顯示模式 (filename、small), 顯示描述, 顯示下載次數, 數量限制, 自訂路徑, 加密, 自動播放時間(0 or 3000)
 
-        $news = $this->get_tad_news($nsn);
-
-        if ('1' == $this->tadnewsConfig['download_after_read'] and !empty($news['have_read_group'])) {
-            $time = $this->chk_sign_status($this->uid, $nsn);
-            if (empty($time) and !empty($files)) {
-                $files = ('filename' === $mode) ? _TADNEWS_DOWNLOAD_AFTER_READ : "<div class='well card card-body m-1'>" . _TADNEWS_DOWNLOAD_AFTER_READ . '</div>';
-            }
+        if (!empty($files) && $this->need_sign_first($news)) {
+            $files = ('filename' === $mode) ? _TADNEWS_DOWNLOAD_AFTER_READ : "<div class='well card card-body m-1'>" . _TADNEWS_DOWNLOAD_AFTER_READ . '</div>';
         }
 
         return $files;
+    }
+
+    //下載附檔（各頁面的 op=tufdl 共用），只有看得到附檔的人才能下載
+    public function download_file($files_sn)
+    {
+        $news = $this->get_news_by_file($files_sn);
+        if (!$this->can_view_news($news)) {
+            //只差密碼的人導回文章頁面，輸入密碼後就能下載；其他人在文章頁面只會看到「文章不存在」，所以導回首頁
+            $url = $this->can_read_news($news) ? "index.php?nsn={$news['nsn']}" : 'index.php';
+            redirect_header(XOOPS_URL . "/modules/tadnews/{$url}", 3, _TADNEWS_NO_DOWNLOAD_POWER);
+        }
+
+        if ($this->need_sign_first($news) && !$this->can_manage_news($news)) {
+            redirect_header(XOOPS_URL . "/modules/tadnews/index.php?nsn={$news['nsn']}", 3, _TADNEWS_DOWNLOAD_AFTER_READ);
+        }
+
+        $this->TadUpFiles->add_file_counter($files_sn, false);
+        exit;
+    }
+
+    //目前使用者是否可以取得封面圖：剛上傳的暫存封面，或看得到的文章的封面
+    public function can_view_cover($files_sn)
+    {
+        $file = $this->TadUpFiles->get_one_file($files_sn);
+        if (empty($file)) {
+            return false;
+        }
+
+        return 'tmp_news_pic' === $file['col_name'] || ('news_pic' === $file['col_name'] && $this->can_view_news($this->get_news_by_file($files_sn)));
+    }
+
+    //以附檔流水號取得所屬文章，不屬於任何文章時傳回空陣列
+    private function get_news_by_file($files_sn)
+    {
+        $file = $this->TadUpFiles->get_one_file($files_sn);
+
+        //附檔（nsn）與封面圖（news_pic）的 col_sn 才是文章編號；暫存封面（tmp_news_pic）的 col_sn 是亂數，可能剛好與別的文章相同
+        if (empty($file) || !in_array($file['col_name'], ['nsn', 'news_pic'], true)) {
+            return [];
+        }
+
+        return $this->get_tad_news($file['col_sn']);
+    }
+
+    //目前使用者是否看得到文章的完整內容與附檔
+    private function can_view_news($news)
+    {
+        //文章不存在時，get_tad_news() 仍會傳回只有摘要的陣列，所以要看有沒有文章編號
+        if (empty($news['nsn'])) {
+            return false;
+        }
+
+        if ($this->can_read_news($news) && $this->chk_news_passwd($news)) {
+            return true;
+        }
+
+        //管理員、作者及可管理該分類文章的人，在編輯介面本來就看得到
+        return $this->can_manage_news($news);
+    }
+
+    //一般讀者是否看得到文章，條件與 get_news() 相同：已啟用、在發布期間內、分類與文章都開放給所屬群組（密碼另由 chk_news_passwd() 檢查）
+    private function can_read_news($news)
+    {
+        if (empty($news['nsn']) || 1 != $news['enable']) {
+            return false;
+        }
+
+        if ($news['start_day'] >= $this->today || ('0000-00-00 00:00:00' !== $news['end_day'] && $news['end_day'] < $this->today)) {
+            return false;
+        }
+
+        return $this->chk_cate_read_power($news['ncsn']) && $this->chk_news_power($news['enable_group']);
+    }
+
+    //分類是否開放目前使用者閱讀（0 為不分類；分類已不存在時文章也不會顯示，視為不開放）
+    private function chk_cate_read_power($ncsn)
+    {
+        global $xoopsDB;
+
+        $ncsn = (int) $ncsn;
+        if (0 === $ncsn) {
+            return true;
+        }
+
+        if (null === $this->cate_enable_group) {
+            $this->cate_enable_group = [];
+
+            $sql    = 'SELECT `ncsn`, `enable_group` FROM `' . $xoopsDB->prefix('tad_news_cate') . '`';
+            $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            while (false !== ($cate = $xoopsDB->fetchArray($result))) {
+                $this->cate_enable_group[(int) $cate['ncsn']] = $cate['enable_group'];
+            }
+        }
+
+        return isset($this->cate_enable_group[$ncsn]) && $this->chk_cate_power($this->cate_enable_group[$ncsn]);
+    }
+
+    //文章沒有設密碼，或目前使用者已輸入正確密碼（含這次送出的；get_news() 要到取得附檔之後才會記入 Session，所以在這裡先記）
+    private function chk_news_passwd($news)
+    {
+        if (empty($news['passwd'])) {
+            return true;
+        }
+
+        $have_pass = (isset($_SESSION['have_pass']) && is_array($_SESSION['have_pass'])) ? $_SESSION['have_pass'] : [];
+
+        if (in_array($news['nsn'], $have_pass)) {
+            return true;
+        }
+
+        if (isset($_POST['tadnews_passwd']) && $_POST['tadnews_passwd'] === $news['passwd']) {
+            $_SESSION['have_pass'][] = $news['nsn'];
+
+            return true;
+        }
+
+        return false;
+    }
+
+    //文章是否設定為簽收後才能下載附檔，而目前使用者尚未簽收
+    private function need_sign_first($news)
+    {
+        return '1' == $this->tadnewsConfig['download_after_read'] && !empty($news['have_read_group']) && empty($this->chk_sign_status($this->uid, $news['nsn']));
     }
 
     //以流水號取得某筆tad_news資料
@@ -1588,7 +1771,7 @@ class Tadnews
             }
             //判斷是否對該模組有管理權限
             if (!isset($tadnews_adm)) {
-                $tadnews_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
+                $tadnews_adm = Tools::is_tadnews_admin();
             }
 
             if (!$tadnews_adm and $this->uid != $data['uid']) {
@@ -1636,7 +1819,7 @@ class Tadnews
     }
 
     //抓出目前新聞的上下文編號
-    private function news_sort($now_nsn = '', $now_ncsn = '', $mode = '')
+    private function news_sort($now_nsn = '')
     {
         global $xoopsDB;
 
@@ -1660,79 +1843,35 @@ class Tadnews
             $date_chk = "and a.start_day < '" . $this->today . "' and (a.end_day > '" . $this->today . "' or a.end_day = '0000-00-00 00:00:00') ";
         }
 
-        $and_enable = (1 == $this->show_enable) ? "and a.enable='1'" : '';
+        //未啟用的文章只有作者本人看得到
+        $and_enable = (1 == $this->show_enable) ? "and a.enable='1'" : "and (a.enable='1' or a.uid='" . (int) $this->uid . "')";
+
+        //看不到的文章要在查詢裡就排除，取出後再略過會露出標題，也會漏掉後面看得到的文章
+        $and_power = 'and a.ncsn in(' . implode(',', $this->get_power_ncsn()['read']) . ') ' . $this->news_power_sql(0, 'a.');
 
         if ('page' === $this->kind) {
-            $sql_back = 'select a.nsn, a.news_title, a.start_day, a.enable_group, a.ncsn, b.enable_group from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where  a.page_sort < '{$news['page_sort']}'  $and_enable and b.not_news='1' and a.ncsn='{$news['ncsn']}' order by a.page_sort desc limit 0,1";
+            $sql_back = 'select a.nsn, a.news_title, a.start_day, a.ncsn from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where a.page_sort < '{$news['page_sort']}' $and_enable and b.not_news='1' and a.ncsn='{$news['ncsn']}' $and_power $date_chk order by a.page_sort desc limit 0,1";
 
-            $sql_next = 'select a.nsn, a.news_title, a.start_day, a.enable_group, a.ncsn, b.enable_group from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where a.page_sort > '{$news['page_sort']}'  $and_enable and b.not_news='1' and a.ncsn='{$news['ncsn']}' order by a.page_sort limit 0,1";
+            $sql_next = 'select a.nsn, a.news_title, a.start_day, a.ncsn from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where a.page_sort > '{$news['page_sort']}' $and_enable and b.not_news='1' and a.ncsn='{$news['ncsn']}' $and_power $date_chk order by a.page_sort limit 0,1";
         } else {
-            $and_cate = ($now_ncsn) ? "and a.ncsn='$now_ncsn'" : '';
+            $sql_back = 'select a.nsn, a.news_title, a.start_day, a.ncsn from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where (a.start_day < '{$news['start_day']}' or a.nsn < '{$news['nsn']}') $and_enable and b.not_news='0' $and_power $date_chk order by a.start_day desc, a.nsn desc limit 0,1";
 
-            $sql_back = 'select a.nsn, a.news_title, a.start_day, a.enable_group, a.ncsn, b.enable_group from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where (a.start_day < '{$news['start_day']}' or a.nsn < '{$news['nsn']}') $and_enable and b.not_news='0' $and_cate $date_chk order by a.start_day desc, a.nsn desc limit 0,1";
-
-            $sql_next = 'select a.nsn, a.news_title, a.start_day, a.enable_group, a.ncsn, b.enable_group from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where (a.start_day > '{$news['start_day']}'  or a.nsn > '{$news['nsn']}') $and_enable and b.not_news='0' $and_cate $date_chk order by a.start_day , a.nsn limit 0,1";
+            $sql_next = 'select a.nsn, a.news_title, a.start_day, a.ncsn from ' . $xoopsDB->prefix('tad_news') . ' as a left join ' . $xoopsDB->prefix('tad_news_cate') . " as b on a.ncsn=b.ncsn where (a.start_day > '{$news['start_day']}'  or a.nsn > '{$news['nsn']}') $and_enable and b.not_news='0' $and_power $date_chk order by a.start_day , a.nsn limit 0,1";
         }
 
-        if ('' == $mode or 'back' === $mode) {
-            $result = $xoopsDB->query($sql_back) or Utility::web_error($sql_back);
-
-            list($nsn, $news_title, $start_day, $enable_group, $ncsn, $cate_enable_group) = $xoopsDB->fetchRow($result);
-
-            if ('back' === $mode) {
-                $nsnsort['ncsn']  = $ncsn;
-                $nsnsort['nsn']   = $nsn;
-                $nsnsort['title'] = $myts->htmlSpecialChars($news_title);
-                $nsnsort['date']  = mb_substr($start_day, 0, 10);
-            } elseif (!$this->read_power_chk($ncsn, $enable_group, $cate_enable_group)) {
-                $nsnsort['back'] = $this->news_sort($nsn, $ncsn, 'back');
-            } else {
-                $nsnsort['back']['ncsn']  = $ncsn;
-                $nsnsort['back']['nsn']   = $nsn;
-                $nsnsort['back']['title'] = $myts->htmlSpecialChars($news_title);
-                $nsnsort['back']['date']  = !empty($start_day) ? mb_substr($start_day, 0, 10) : '';
-            }
-        }
-
-        if ('' == $mode or 'next' === $mode) {
-            $result = $xoopsDB->query($sql_next) or Utility::web_error($sql_next);
-
-            list($nsn, $news_title, $start_day, $enable_group, $ncsn, $cate_enable_group) = $xoopsDB->fetchRow($result);
-
-            if ('next' === $mode) {
-                $nsnsort['ncsn']  = $ncsn;
-                $nsnsort['nsn']   = $nsn;
-                $nsnsort['title'] = $myts->htmlSpecialChars($news_title);
-                $nsnsort['date']  = mb_substr($start_day, 0, 10);
-            } elseif (!$this->read_power_chk($ncsn, $enable_group, $cate_enable_group)) {
-                $nsnsort['next'] = $this->news_sort($nsn, $ncsn, 'next');
-            } else {
-                $nsnsort['next']['ncsn']  = $ncsn;
-                $nsnsort['next']['nsn']   = $nsn;
-                $nsnsort['next']['title'] = $myts->htmlSpecialChars($news_title);
-                $nsnsort['next']['date']  = !empty($start_day) ? mb_substr($start_day, 0, 10) : '';
+        foreach (['back' => $sql_back, 'next' => $sql_next] as $mode => $sql) {
+            $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            if (false !== ($row = $xoopsDB->fetchArray($result))) {
+                $nsnsort[$mode] = [
+                    'ncsn'  => $row['ncsn'],
+                    'nsn'   => $row['nsn'],
+                    'title' => $myts->htmlSpecialChars($row['news_title']),
+                    'date'  => mb_substr((string) $row['start_day'], 0, 10),
+                ];
             }
         }
 
         return $nsnsort;
-    }
-
-    //判斷本文及所屬分類是否允許該用戶之所屬群組觀看
-    private function read_power_chk($ncsn = '', $enable_group = '', $cate_enable_group = '')
-    {
-        global $xoopsDB, $xoopsUser;
-
-        //判斷本文之所屬分類是否允許該用戶之所屬群組觀看
-        if (!$this->chk_cate_power($cate_enable_group)) {
-            return false;
-        }
-
-        //判斷本文是否允許該用戶之所屬群組觀看
-        if (!$this->chk_news_power($enable_group)) {
-            return false;
-        }
-
-        return true;
     }
 
     //計數器
@@ -2612,11 +2751,11 @@ class Tadnews
     //檢查是否具備修改／啟用／刪除該文章的權限（uid_chk=1 限作者或管理員；uid_chk=0 另允許具該分類發布權限者）
     private function can_manage_news(array $news): bool
     {
-        global $xoopsModuleConfig;
         if ($this->chk_who($news['uid'] ?? '')) {
             return true;
         }
-        if (empty($xoopsModuleConfig['uid_chk'])) {
+        //區塊會顯示在其他模組的頁面，$xoopsModuleConfig 不一定是本模組的設定
+        if (empty($this->tadnewsConfig['uid_chk'])) {
             return in_array((int) ($news['ncsn'] ?? 0), Tools::chk_user_cate_power('post'), true);
         }
 
@@ -2632,7 +2771,7 @@ class Tadnews
         }
         //判斷是否對該模組有管理權限
         if (!isset($tadnews_adm)) {
-            $tadnews_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
+            $tadnews_adm = Tools::is_tadnews_admin();
         }
         if ($tadnews_adm) {
             return true;

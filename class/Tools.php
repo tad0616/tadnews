@@ -252,6 +252,19 @@ class Tools
         return $result;
     }
 
+    //目前登入者是否為本模組的管理員（區塊會顯示在其他模組的頁面，isAdmin() 不帶參數會變成檢查那個模組的管理權）
+    public static function is_tadnews_admin()
+    {
+        global $xoopsUser;
+
+        if (empty($xoopsUser) || !is_object($xoopsUser)) {
+            return false;
+        }
+        $module = xoops_getHandler('module')->getByDirname('tadnews');
+
+        return is_object($module) && $xoopsUser->isAdmin($module->getVar('mid'));
+    }
+
     //判斷目前登入者在哪些類別中有發表的權利
     public static function chk_user_cate_power($kind = 'post')
     {
@@ -261,7 +274,7 @@ class Tools
         }
         //判斷是否對該模組有管理權限
         if (! isset($tadnews_adm)) {
-            $tadnews_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
+            $tadnews_adm = self::is_tadnews_admin();
         }
         // 初始化可操作分類陣列
         $ok_cat = [];

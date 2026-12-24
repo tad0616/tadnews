@@ -39,7 +39,7 @@ class TadNewsRest extends SimpleRest
     // 取得所有文章的 json
     public function list_all_news($ncsn = '', $num = 10)
     {
-        $this->Tadnews->set_show_enable(0);
+        $this->Tadnews->set_show_enable(1);
         $this->Tadnews->set_show_num($num);
         $this->Tadnews->set_news_kind('news');
         if ($ncsn > 0) {
@@ -54,7 +54,7 @@ class TadNewsRest extends SimpleRest
     public function show_news($nsn = '')
     {
 
-        $this->Tadnews->set_show_enable(0);
+        $this->Tadnews->set_show_enable(1);
         $this->Tadnews->set_view_nsn($nsn);
         $this->Tadnews->set_cover(true, 'db');
         $this->Tadnews->set_summary('full');
