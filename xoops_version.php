@@ -5,7 +5,7 @@ $language = isset($xoopsConfig['language']) ? $xoopsConfig['language'] : 'tchine
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADNEWS_NAME;
-$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '5.6-Stable' : '5.6';
+$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '5.7-Stable' : '5.7';
 $modversion['description'] = _MI_TADNEWS_DESC;
 $modversion['author']      = 'Tad (tad0616@gmail.com)';
 $modversion['credits']     = 'geek01';
@@ -25,6 +25,7 @@ $modversion['author_website_name'] = 'Tad';
 $modversion['min_php']             = '8.3';
 $modversion['min_xoops']           = '2.5.11';
 $modversion['min_db']              = ['mysql' => '5.0.7', 'mysqli' => '5.0.7'];
+$modversion['min_tadtools']        = '4.1.3';
 
 //---paypal資訊---//
 $modversion['paypal'] = [

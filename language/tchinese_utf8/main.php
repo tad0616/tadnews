@@ -140,3 +140,5 @@ define('_MD_TADNEWS_NP_CONFIRM_DEL_BODY', "您好，\n\n有人以此信箱申請
 define('_MD_TADNEWS_NP_CONFIRM_SENT', '確認信已寄至 %s，請至信箱點擊確認連結以完成操作。');
 define('_MD_TADNEWS_NP_CONFIRM_SEND_FAIL', '確認信寄送失敗，請稍後再試或聯絡網站管理員。');
 define('_MD_TADNEWS_NP_CONFIRM_INVALID', '確認連結無效或已過期，請重新操作。');
+define('_MD_TADNEWS_NEED_TADTOOLS', '此功能需要 TadTools 4.1.3 以上版本，請先升級 TadTools 模組。');
+define('_MD_TADNEWS_COVER_FAIL', '封面圖上傳失敗，請確認檔案沒有超過主機的大小限制。');

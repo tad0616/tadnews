@@ -1,7 +1,8 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadnews\Tools;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 
 require_once __DIR__ . '/header.php';
 
@@ -10,28 +11,24 @@ if (empty($xoopsUser) || !Tools::chk_user_cate_power('post')) {
     exit;
 }
 
-$TadUpFiles = new TadUpFiles('tadnews');
-
 $op = Request::getString('op');
 $files_sn = Request::getInt('files_sn');
 $nsn = Request::getInt('nsn');
 
 if ('get_pic' === $op) {
     //只傳回封面圖，否則帶任意 files_sn 就能取得別人文章的圖片網址
-    if ($Tadnews->can_view_cover($files_sn)) {
-        echo $TadUpFiles->get_pic_file('images', 'url', $files_sn);
-    }
+    echo $Tadnews->get_cover_url($files_sn);
 } else {
-    if (empty($nsn)) {
-        $rand = mt_rand(0, 9999);
-        $TadUpFiles->set_col('tmp_news_pic', $rand, 1);
-    } else {
-        //既有文章換封面前先確認是本人或管理員，否則帶任意 nsn 就能刪掉別人的封面圖
+    //既有文章換封面前先確認是本人或管理員，否則帶任意 nsn 就能刪掉別人的封面圖
+    if (!empty($nsn)) {
         $Tadnews->get_tad_news($nsn, true);
-        $TadUpFiles->set_col('news_pic', $nsn, 1);
-        $TadUpFiles->del_files();
     }
 
-    $files_sn = $TadUpFiles->upload_one_file($_FILES['upfile2']['name'], $_FILES['upfile2']['tmp_name'], $_FILES['upfile2']['type'], $_FILES['upfile2']['size'], $xoopsModuleConfig['pic_width'], $xoopsModuleConfig['thumb_width'], null, $xoopsModuleConfig['cover_pic_css'], true, false, 'jpg;gif;png;jpeg'); // xoops-lint-ignore  $_FILES 僅作為參數傳給 TadUpFiles->upload_one_file()
-    echo $files_sn;
+    //成功時傳回檔案編號，失敗時傳回說明，由 fragment3.tpl 判斷
+    try {
+        $file = class_exists(TadFiles::class) ? (TadFiles::uploadedFiles('upfile2')[0] ?? null) : null;
+        echo null === $file ? _MD_TADNEWS_COVER_FAIL : $Tadnews->save_cover($nsn, $file);
+    } catch (TadFilesException $e) {
+        echo TadFiles::escape($e->getMessage());
+    }
 }

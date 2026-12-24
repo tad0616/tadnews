@@ -143,3 +143,5 @@ define('_MD_TADNEWS_NP_CONFIRM_DEL_BODY', "Hello,\n\nA request was received to u
 define('_MD_TADNEWS_NP_CONFIRM_SENT', 'A confirmation email has been sent to %s. Please click the link inside to complete your request.');
 define('_MD_TADNEWS_NP_CONFIRM_SEND_FAIL', 'Failed to send the confirmation email. Please try again later or contact the administrator.');
 define('_MD_TADNEWS_NP_CONFIRM_INVALID', 'The confirmation link is invalid or has expired. Please try again.');
+define('_MD_TADNEWS_NEED_TADTOOLS', 'This feature requires TadTools 4.1.3 or later. Please upgrade the TadTools module first.');
+define('_MD_TADNEWS_COVER_FAIL', 'The cover image could not be uploaded. Please make sure the file does not exceed the server size limit.');

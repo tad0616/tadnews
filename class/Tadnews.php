@@ -7,7 +7,8 @@ use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\StarRating;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\TadDataCenter;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tadtools\Wcag;
 
@@ -161,7 +162,7 @@ class Tadnews
     public $keyword            = '';
     public $start_day          = '';
     public $end_day            = '';
-    private $TadUpFiles;
+    private ?TadFiles $files  = null; //附件工具，首次使用時才建立
     private $TadDataCenter;
     private $tadnewsConfig;
     private $uid;
@@ -182,7 +183,6 @@ class Tadnews
         if ('1' == $this->tadnewsConfig['use_star_rating']) {
             $this->set_use_star_rating(true);
         }
-        $this->TadUpFiles    = new TadUpFiles('tadnews');
         $this->TadDataCenter = new TadDataCenter('tadnews');
 
         if (!is_null($uid)) {
@@ -1607,7 +1607,28 @@ class Tadnews
         return $sign_time;
     }
 
-    //取得附檔
+    //附件工具，下載一律由 index.php 檢查權限；TadTools 版本不足時傳回 null
+    private function files(): ?TadFiles
+    {
+        if (null === $this->files && class_exists(TadFiles::class)) {
+            $this->files = TadFiles::module('tadnews', downloadPage: XOOPS_URL . '/modules/tadnews/index.php');
+        }
+
+        return $this->files;
+    }
+
+    //上傳、刪除與下載時使用的附件工具，TadTools 版本不足時提示升級
+    private function require_files(): TadFiles
+    {
+        if (null === $this->files()) {
+            redirect_header(XOOPS_URL . '/', 5, _MD_TADNEWS_NEED_TADTOOLS);
+            exit;
+        }
+
+        return $this->files();
+    }
+
+    //取得附檔（mode：空值為縮圖，另有 small、filename，以及給 App 使用的 app）
     public function get_news_files($nsn = '', $mode = '')
     {
         if ($this->show_files === false) {
@@ -1620,11 +1641,17 @@ class Tadnews
             return;
         }
 
-        $this->TadUpFiles->set_col('nsn', $nsn);
-        $files = $this->TadUpFiles->show_files('upfile', true, $mode, true, false, null, XOOPS_URL . '/modules/tadnews/index.php', null, 0);
-        //上傳表單name, 是否縮圖, 顯示模式 (filename、small), 顯示描述, 顯示下載次數, 數量限制, 自訂路徑, 加密, 自動播放時間(0 or 3000)
+        //區塊會顯示在首頁，TadTools 版本不足時只略過附檔，不中斷頁面
+        $item = $this->files()?->item('nsn', $nsn);
+        if (null === $item) {
+            return;
+        }
+        $files = 'app' === $mode ? $item->links() : $item->render(mode: $mode ?: 'thumb', description: true);
+        if (empty($files)) {
+            return;
+        }
 
-        if (!empty($files) && $this->need_sign_first($news)) {
+        if ($this->need_sign_first($news)) {
             $files = ('filename' === $mode) ? _TADNEWS_DOWNLOAD_AFTER_READ : "<div class='well card card-body m-1'>" . _TADNEWS_DOWNLOAD_AFTER_READ . '</div>';
         }
 
@@ -1645,32 +1672,60 @@ class Tadnews
             redirect_header(XOOPS_URL . "/modules/tadnews/index.php?nsn={$news['nsn']}", 3, _TADNEWS_DOWNLOAD_AFTER_READ);
         }
 
-        $this->TadUpFiles->add_file_counter($files_sn, false);
-        exit;
+        $this->require_files()->downloadOrRedirect((int) $files_sn);
     }
 
     //目前使用者是否可以取得封面圖：剛上傳的暫存封面，或看得到的文章的封面
     public function can_view_cover($files_sn)
     {
-        $file = $this->TadUpFiles->get_one_file($files_sn);
-        if (empty($file)) {
+        $file = $this->require_files()->find((int) $files_sn);
+        if (null === $file) {
             return false;
         }
 
-        return 'tmp_news_pic' === $file['col_name'] || ('news_pic' === $file['col_name'] && $this->can_view_news($this->get_news_by_file($files_sn)));
+        return 'tmp_news_pic' === $file->itemName || ('news_pic' === $file->itemName && $this->can_view_news($this->get_news_by_file($files_sn)));
+    }
+
+    //封面圖的網址，看不到的人傳回空字串
+    public function get_cover_url($files_sn): string
+    {
+        return $this->can_view_cover($files_sn) ? (string) $this->require_files()->find((int) $files_sn)?->url() : '';
+    }
+
+    //儲存上傳的封面圖，傳回檔案編號；還沒有文章編號時先存成暫存封面。不是圖片等錯誤會丟出 TadFilesException，並保留原本的封面
+    public function save_cover($nsn, array $file): int
+    {
+        $files = $this->require_files();
+        $old   = [];
+        $item  = $files->item('tmp_news_pic', mt_rand(1, 9999), 1);
+        if (!empty($nsn)) {
+            $old  = array_keys($files->item('news_pic', $nsn)->files());
+            $item = $files->item('news_pic', $nsn, 1);
+        }
+        $cover = $item->store(
+            $file,
+            maxWidth: (int) $this->tadnewsConfig['pic_width'] ?: 1280,
+            thumbWidth: (int) $this->tadnewsConfig['thumb_width'] ?: 120,
+            description: (string) $this->tadnewsConfig['cover_pic_css'],
+            allow: 'jpg;gif;png;jpeg'
+        );
+        //新圖存好後才移除舊圖；呼叫端已確認有權限修改這篇文章，舊圖不論由誰上傳都要移除
+        $item->delete($old, force: true);
+
+        return $cover->id;
     }
 
     //以附檔流水號取得所屬文章，不屬於任何文章時傳回空陣列
     private function get_news_by_file($files_sn)
     {
-        $file = $this->TadUpFiles->get_one_file($files_sn);
+        $file = $this->require_files()->find((int) $files_sn);
 
         //附檔（nsn）與封面圖（news_pic）的 col_sn 才是文章編號；暫存封面（tmp_news_pic）的 col_sn 是亂數，可能剛好與別的文章相同
-        if (empty($file) || !in_array($file['col_name'], ['nsn', 'news_pic'], true)) {
+        if (null === $file || !in_array($file->itemName, ['nsn', 'news_pic'], true)) {
             return [];
         }
 
-        return $this->get_tad_news($file['col_sn']);
+        return $this->get_tad_news($file->itemSn);
     }
 
     //目前使用者是否看得到文章的完整內容與附檔
@@ -2026,7 +2081,8 @@ class Tadnews
             $tab_editor = $CkEditor->render();
         }
 
-        $op = (empty($nsn)) ? 'insert_tad_news' : 'update_tad_news';
+        $op     = (empty($nsn)) ? 'insert_tad_news' : 'update_tad_news';
+        $attach = $this->require_files()->item('nsn', $nsn ?: '');
 
         $pic = $pic_css = '';
         if (!empty($nsn)) {
@@ -2113,11 +2169,8 @@ class Tadnews
             $form['top_max_day']                 = $xoopsModuleConfig['top_max_day'];
             // $form['news_cate_kind_arr'] = $news_cate_kind_arr;
 
-            $this->TadUpFiles->set_col('nsn', $nsn);
-            $upform              = $this->TadUpFiles->upform(true, 'upfile', null, true, null, true, 'upform');
-            $form['upform']      = $upform;
-            $page_upform         = $this->TadUpFiles->upform(true, 'upfile', null, true, null, true, 'page_upform');
-            $form['page_upform'] = $page_upform;
+            $form['upform']      = $attach->form(id: 'upform');
+            $form['page_upform'] = $attach->form(id: 'page_upform');
 
             $form['tab_arr']     = $tab_arr;
             $form['XOOPS_TOKEN'] = Utility::token_form('return');
@@ -2178,21 +2231,9 @@ class Tadnews
         $deny_type = $xoopsModuleConfig['upload_deny'] == '' ? '' : sprintf(_MD_TADNEWS_DENY_TYPE, str_replace(';', _MD_TADNEWS_AND, $xoopsModuleConfig['upload_deny']));
         $xoopsTpl->assign('deny_type', $deny_type);
 
-        if ($op == 'update_tad_news') {
-            $this->TadUpFiles->set_col('nsn', $nsn);
-            if ($cate['not_news'] == 1) {
-                $page_upform = $this->TadUpFiles->upform(true, 'upfile', null, true, null, true, 'page_upform');
-                $xoopsTpl->assign('page_upform', $page_upform);
-            } else {
-                $upform = $this->TadUpFiles->upform(true, 'upfile', null, true, null, true, 'upform');
-                $xoopsTpl->assign('upform', $upform);
-            }
-        } else {
-            $upform = $this->TadUpFiles->upform(true, 'upfile', null, true, null, true, 'upform');
-            $xoopsTpl->assign('upform', $upform);
-            $page_upform = $this->TadUpFiles->upform(true, 'upfile', null, true, null, true, 'page_upform');
-            $xoopsTpl->assign('page_upform', $page_upform);
-
+        //編輯時只顯示該類型的上傳欄位，新增時兩種都有，由樣板依選擇的類型切換
+        foreach ('update_tad_news' === $op ? [1 == $cate['not_news'] ? 'page_upform' : 'upform'] : ['upform', 'page_upform'] as $name) {
+            $xoopsTpl->assign($name, $attach->form(id: $name));
         }
 
         $xoopsTpl->assign('tab_arr', $tab_arr);
@@ -2312,12 +2353,44 @@ class Tadnews
         return $css;
     }
 
+    //儲存文章的附檔；有檔案不符規定時其他檔案仍會存入，並傳回說明（已跳脫）
+    private function save_news_files($nsn): string
+    {
+        try {
+            $this->require_files()->item('nsn', $nsn)->saveForm(
+                'upfile',
+                maxWidth: (int) $this->tadnewsConfig['pic_width'] ?: 1920,
+                thumbWidth: (int) $this->tadnewsConfig['thumb_width'] ?: 240,
+                allow: '',
+                deny: (string) $this->tadnewsConfig['upload_deny']
+            );
+        } catch (TadFilesException $e) {
+            return TadFiles::escape($e->getMessage());
+        }
+
+        return '';
+    }
+
+    //儲存後回到文章；有附檔沒存成功時顯示原因
+    private function back_to_news($ncsn, $nsn, $file_error = '')
+    {
+        $cate = $this->get_tad_news_cate($ncsn);
+        $page = ('1' == $cate['not_news']) ? 'page' : 'index';
+        $url  = XOOPS_URL . "/modules/tadnews/{$page}.php?ncsn={$ncsn}&nsn={$nsn}";
+        if ('' !== $file_error) {
+            redirect_header($url, 5, $file_error);
+        }
+        header("location: {$url}");
+        exit;
+    }
+
     //新增資料到tad_news中
     public function insert_tad_news()
     {
         global $xoopsDB, $xoopsUser, $xoopsModuleConfig;
 
         Utility::xoops_security_check('', '', 'index.php');
+        $this->require_files();
 
         if (empty($_POST['enable_group']) or in_array('', $_POST['enable_group'])) {
             $enable_group = '';
@@ -2407,7 +2480,7 @@ class Tadnews
         $always_top = (empty($_POST['always_top'])) ? '0' : '1';
         $pic_css    = empty($_POST['pic_css']['use_pic_css']) ? '' : $this->mk_pic_css($_POST['pic_css']);
 
-        if (!empty($_FILES['upfile2']['name']) and empty($pic_css) and !empty($_POST['pic_css']['use_pic_css'])) { // xoops-lint-ignore  僅存在性檢查，實際上傳走下方 TadUpFiles->upload_file()
+        if (!empty($_FILES['upfile2']['name']) and empty($pic_css) and !empty($_POST['pic_css']['use_pic_css'])) { // xoops-lint-ignore  僅存在性檢查，封面圖由 demo_upload.php 上傳
             $pic_css = $this->tadnewsConfig['cover_pic_css'];
         }
 
@@ -2433,8 +2506,7 @@ class Tadnews
         }
 
         //處理上傳的檔案
-        $this->TadUpFiles->set_col('nsn', $nsn);
-        $this->TadUpFiles->upload_file('upfile', $this->tadnewsConfig['pic_width'], $this->tadnewsConfig['thumb_width'], null, null, true, false, 'file_name', '', $xoopsModuleConfig['upload_deny']);
+        $file_error = $this->save_news_files($nsn);
 
         //修改暫存封面圖
         if (!empty($_POST['files_sn']) && $this->is_cover_file_allowed((int) $_POST['files_sn'], $nsn)) {
@@ -2446,24 +2518,18 @@ class Tadnews
 
             $pic =$this->get_news_doc_pic($ncsn, 'news_pic', $nsn, 'big', 'db', true, 'demo_cover_pic');
 
-            if (!empty($_FILES['upfile2']['name'])) {
-                $ff  = explode('.', $_FILES['upfile2']['name']); // xoops-lint-ignore  僅取副檔名供 TadUpFiles->rename_file() 使用
-                $ext = mb_strtolower((string) end($ff));
-                if ('' !== $ext) {
-                    $new_name = "news_pic_{$nsn}_1.{$ext}";
-                    $this->TadUpFiles->rename_file($files_sn, $new_name);
+            //暫存的檔名改用文章編號；改名失敗時沿用原檔名，不影響顯示
+            $cover = $this->files()->find($files_sn);
+            if (null !== $cover) {
+                try {
+                    $this->files()->rename($files_sn, "news_pic_{$nsn}_1." . $cover->extension());
+                } catch (TadFilesException) {
                 }
             }
         }
 
         $xoopsUser->incrementPost();
-
-        $cate = $this->get_tad_news_cate($ncsn);
-        $page = ('1' == $cate['not_news']) ? 'page' : 'index';
-        header('location: ' . XOOPS_URL . "/modules/tadnews/{$page}.php?ncsn={$ncsn}&nsn={$nsn}");
-        exit;
-
-        return $nsn;
+        $this->back_to_news($ncsn, $nsn, $file_error);
     }
 
     //新增資料到tad_news_cate中
@@ -2594,6 +2660,7 @@ class Tadnews
             redirect_header($_SERVER['PHP_SELF'], 3, _TADNEWS_NO_ADMIN_POWER);
             exit;
         }
+        $this->require_files();
 
         $ncsn          = (int) $_POST['ncsn'];
         $new_cate      = (string) $_POST['new_cate'];
@@ -2714,8 +2781,7 @@ class Tadnews
         }
 
         //處理上傳的檔案
-        $this->TadUpFiles->set_col('nsn', $nsn);
-        $this->TadUpFiles->upload_file('upfile', $this->tadnewsConfig['pic_width'], $this->tadnewsConfig['thumb_width'], null, null, true, false, 'file_name', '', $xoopsModuleConfig['upload_deny']);
+        $file_error = $this->save_news_files($nsn);
 
         //修改暫存封面圖
         if (!empty($_POST['files_sn']) && $this->is_cover_file_allowed((int) $_POST['files_sn'], (int) $nsn)) {
@@ -2727,10 +2793,7 @@ class Tadnews
 
         }
 
-        $cate = $this->get_tad_news_cate($ncsn);
-        $page = ('1' == $cate['not_news']) ? 'page' : 'index';
-        header('location: ' . XOOPS_URL . "/modules/tadnews/{$page}.php?ncsn={$ncsn}&nsn={$nsn}");
-        exit;
+        $this->back_to_news($ncsn, $nsn, $file_error);
     }
 
     //啟動tad_news某一筆資料
@@ -2803,18 +2866,19 @@ class Tadnews
             exit;
         }
 
-        $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `nsn`=?';
+        $files = $this->require_files();
+        $sql   = 'DELETE FROM `' . $xoopsDB->prefix('tad_news') . '` WHERE `nsn`=?';
         Utility::query($sql, 'i', [$nsn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $this->TadUpFiles->set_col('nsn', $nsn);
-        $this->TadUpFiles->del_files();
+        //上面已確認可以刪除這篇文章，附檔不論由誰上傳都一併刪除
+        $files->item('nsn', $nsn)->deleteAll(force: true);
         $this->delete_cover($nsn);
     }
 
+    //刪除封面圖，不檢查權限，由呼叫端先確認可以修改這篇文章
     public function delete_cover($nsn = '')
     {
-        $this->TadUpFiles->set_col('news_pic', $nsn);
-        $this->TadUpFiles->del_files();
+        $this->require_files()->item('news_pic', $nsn)->deleteAll(force: true);
     }
 
     // 刪除頁籤

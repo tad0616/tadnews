@@ -13,7 +13,7 @@
 | 命名空間 | `XoopsModules\Tadnews`(PSR-4,`class/` 由 `preloads/autoloader.php` 自動載入) |
 | 版本 | 見 `xoops_version.php` 的 `$modversion['version']`,須與 `README` 最上方版本一致 |
 | 相容範圍 | XOOPS 2.5.x 與 2.7.x 同一份程式碼;PHP 8.3 / 8.4 / 8.5;Smarty 3 / 4 / 5 |
-| 依賴 | `modules/tadtools/`(Utility、CkEditor、SweetAlert、FormValidator、TadUpFiles 等) |
+| 依賴 | `modules/tadtools/`(Utility、CkEditor、SweetAlert、FormValidator、TadFiles 等) |
 
 ### 目錄結構
 

@@ -6,6 +6,10 @@
         $('#show_pic_css_setup').show();
         $('#upfile2').on('change', function() {
             $(this).upload('demo_upload.php',{op:'upload' , nsn:'<{$nsn|default:''}>'}, function(res) {
+            if (!/^\d+$/.test(res)) {
+                alert($('<div>').html(res).text());
+                return;
+            }
             $('#files_sn').val(res);
             $.post("demo_upload.php", { op: "get_pic", files_sn: res }, function(data) {
                 $('#demo_cover_pic').css('background-image','url('+data+'?'+d.getTime()+')');
@@ -25,6 +29,10 @@
         $('#show_pic_css_setup').hide();
         $('#upfile2').on('change', function() {
             $(this).upload('demo_upload.php',{op:'upload' , nsn:'<{$nsn|default:''}>'}, function(res) {
+            if (!/^\d+$/.test(res)) {
+                alert($('<div>').html(res).text());
+                return;
+            }
             $('#show_pic_css_setup').show();
             $('#files_sn').val(res);
 
