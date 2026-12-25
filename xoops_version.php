@@ -16,7 +16,7 @@ $modversion['image']       = "images/logo_{$language}.png";
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026-12-24'; // release: 2026-12-24, v5.6
+$modversion['release_date']        = '2026-12-25'; // release: 2026-12-25 v5.7
 $modversion['module_website_url']  = 'https://tad0616.net/';
 $modversion['module_website_name'] = _MI_TADNEWS_WEB;
 $modversion['module_status']       = 'release';
@@ -25,7 +25,7 @@ $modversion['author_website_name'] = 'Tad';
 $modversion['min_php']             = '8.3';
 $modversion['min_xoops']           = '2.5.11';
 $modversion['min_db']              = ['mysql' => '5.0.7', 'mysqli' => '5.0.7'];
-$modversion['min_tadtools']        = '4.1.3';
+$modversion['min_tadtools']        = '4.1.4';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
