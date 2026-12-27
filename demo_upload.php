@@ -26,6 +26,12 @@ if ('get_pic' === $op) {
 
     //成功時傳回檔案編號，失敗時傳回說明，由 fragment3.tpl 判斷
     try {
+        if (!class_exists(TadFiles::class)) {
+            $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+            if (is_file($autoloader)) {
+                require $autoloader;
+            }
+        }
         $file = class_exists(TadFiles::class) ? (TadFiles::uploadedFiles('upfile2')[0] ?? null) : null;
         echo null === $file ? _MD_TADNEWS_COVER_FAIL : $Tadnews->save_cover($nsn, $file);
     } catch (TadFilesException $e) {

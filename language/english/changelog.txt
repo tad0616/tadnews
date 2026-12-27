@@ -1,3 +1,7 @@
+TadNews 5.7.1 (Released 2026-12-27)
+====================================
+1. Fixed an issue where the module falsely prompted to upgrade TadTools even when a newer version was already installed
+
 TadNews 5.7 (Released 2026-12-25)
 ====================================
 1. Attachments now use the new attachment tool, which requires TadTools 4.1.4 or later

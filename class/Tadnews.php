@@ -1629,8 +1629,16 @@ class Tadnews
     //附件工具，下載一律由 index.php 檢查權限；TadTools 版本不足時傳回 null
     private function files(): ?TadFiles
     {
-        if (null === $this->files && class_exists(TadFiles::class)) {
-            $this->files = TadFiles::module('tadnews', downloadPage: XOOPS_URL . '/modules/tadnews/index.php');
+        if (null === $this->files) {
+            if (!class_exists(TadFiles::class)) {
+                $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+                if (is_file($autoloader)) {
+                    require $autoloader;
+                }
+            }
+            if (class_exists(TadFiles::class)) {
+                $this->files = TadFiles::module('tadnews', downloadPage: XOOPS_URL . '/modules/tadnews/index.php');
+            }
         }
 
         return $this->files;
