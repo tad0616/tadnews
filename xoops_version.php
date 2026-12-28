@@ -5,7 +5,7 @@ $language = isset($xoopsConfig['language']) ? $xoopsConfig['language'] : 'tchine
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADNEWS_NAME;
-$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '5.7.2-Stable' : '5.72';
+$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '5.7.1-Stable' : '5.71';
 $modversion['description'] = _MI_TADNEWS_DESC;
 $modversion['author']      = 'Tad (tad0616@gmail.com)';
 $modversion['credits']     = 'geek01';
@@ -16,7 +16,7 @@ $modversion['image']       = "images/logo_{$language}.png";
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026-12-27'; // release: 2026-12-27 v5.7.1
+$modversion['release_date']        = '2026-12-28'; // release: 2026-12-28 v5.7.1 (re-release)
 $modversion['module_website_url']  = 'https://tad0616.net/';
 $modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = _MI_TADNEWS_WEB;

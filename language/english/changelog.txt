@@ -1,6 +1,7 @@
-TadNews 5.7.1 (Released 2026-12-27)
+TadNews 5.7.1 (Released 2026-12-28)
 ====================================
 1. Fixed an issue where the module falsely prompted to upgrade TadTools even when a newer version was already installed
+2. Fixed a compatibility issue with class autoloading for the module and TadTools under XOOPS 2.7.7
 
 TadNews 5.7 (Released 2026-12-25)
 ====================================
