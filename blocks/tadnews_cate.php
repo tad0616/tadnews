@@ -1,6 +1,9 @@
 <?php
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tadtools\Ztree;
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 if (!class_exists('XoopsModules\Tadtools\Ztree')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
