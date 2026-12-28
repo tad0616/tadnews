@@ -18,6 +18,7 @@ $modversion['dirname']     = basename(__DIR__);
 //---模組狀態資訊---//
 $modversion['release_date']        = '2026-12-27'; // release: 2026-12-27 v5.7.1
 $modversion['module_website_url']  = 'https://tad0616.net/';
+$modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = _MI_TADNEWS_WEB;
 $modversion['module_status']       = 'release';
 $modversion['author_website_url']  = 'https://tad0616.net/';
