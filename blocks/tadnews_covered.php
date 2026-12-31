@@ -26,11 +26,11 @@ function tadnews_covered($options)
     }
 
     $summary_length = (int) $options[2];
-    $summary_css = $options[3];
+    $summary_css    = $options[3];
     // $show_cover     = $block['show_cover'];
     $cover_css = '';
     $show_ncsn = isset($options[4]) ? $options[4] : '';
-    $ncsn_arr = explode(',', $show_ncsn);
+    $ncsn_arr  = explode(',', $show_ncsn);
 
     $Tadnews->set_show_num($num);
     $Tadnews->set_view_ncsn($ncsn_arr);
@@ -41,22 +41,22 @@ function tadnews_covered($options)
     $Tadnews->set_use_star_rating(false);
     $news = $Tadnews->get_news('return');
 
-    $block = $news;
-    $block['num'] = 12 / $options[0];
-    $block['cols'] = $options[0];
-    $block['count'] = count($news['page']);
-    $block['summary_css'] = $summary_css;
+    $block                 = $news;
+    $block['num']          = 12 / $options[0];
+    $block['cols']         = $options[0];
+    $block['count']        = count($news['page']);
+    $block['summary_css']  = $summary_css;
     $block['display_mode'] = isset($options[5]) && !empty($options[5]) ? $options[5] : 1;
-    $block['width_left'] = isset($options[6]) && !empty($options[6]) ? $options[6] : 1;
-    $block['width_right'] = 12 - $block['width_left'];
-    $block['height'] = isset($options[7]) && !empty($options[7]) ? $options[7] : '80px';
-    $block['demo_path'] = is_dir(XOOPS_ROOT_PATH . "/uploads/tadnews/demo") ? XOOPS_URL . "/uploads/tadnews/demo" : XOOPS_URL . "/modules/tadnews/images";
+    $block['width_left']   = isset($options[6]) && !empty($options[6]) ? $options[6] : 1;
+    $block['width_right']  = 12 - $block['width_left'];
+    $block['height']       = isset($options[7]) && !empty($options[7]) ? $options[7] : '80px';
+    $block['demo_path']    = is_dir(XOOPS_ROOT_PATH . "/uploads/tadnews/demo") ? XOOPS_URL . "/uploads/tadnews/demo" : XOOPS_URL . "/modules/tadnews/images";
 
     $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
     $xoTheme->addStylesheet('modules/tadnews/css/module.css');
-    $modhandler = xoops_gethandler('module');
-    $xoopsModule = $modhandler->getByDirname("tadnews");
-    $config_handler = xoops_gethandler('config');
+    $modhandler        = xoops_gethandler('module');
+    $xoopsModule       = $modhandler->getByDirname("tadnews");
+    $config_handler    = xoops_gethandler('config');
     $xoopsModuleConfig = $config_handler->getConfigsByCat(0, $xoopsModule->mid());
     if ($xoopsModuleConfig['use_table_shadow']) {
         $xoTheme->addStylesheet('modules/tadnews/css/module2.css');
@@ -69,11 +69,11 @@ function tadnews_covered($options)
 function tadnews_covered_edit($options)
 {
     \XoopsModules\Tadnews\Tools::add_block_css();
-    $options0_1 = ('1' == $options[0]) ? 'selected' : '';
-    $options0_2 = ('2' == $options[0]) ? 'selected' : '';
-    $options0_3 = ('3' == $options[0]) ? 'selected' : '';
-    $options0_4 = ('4' == $options[0]) ? 'selected' : '';
-    $options0_6 = ('6' == $options[0]) ? 'selected' : '';
+    $options0_1  = ('1' == $options[0]) ? 'selected' : '';
+    $options0_2  = ('2' == $options[0]) ? 'selected' : '';
+    $options0_3  = ('3' == $options[0]) ? 'selected' : '';
+    $options0_4  = ('4' == $options[0]) ? 'selected' : '';
+    $options0_6  = ('6' == $options[0]) ? 'selected' : '';
     $options0_12 = ('12' == $options[0]) ? 'selected' : '';
 
     $options5_1 = ('1' == $options[5]) ? 'selected' : '';
@@ -153,7 +153,7 @@ function tadnews_covered_edit($options)
         <li class='my-row'>
             <lable class='my-label'>" . _MB_TADNEWS_COVERED_OPT7 . "</lable>
             <div class='my-content'>
-                <input type='text' class='my-input' name='options[7]' value='{$options[7]}' size=6>
+                <input type='text' class='my-input' name='options[7]' value='{$options[7]}' size=10>
             </div>
         </li>
     </ol>";

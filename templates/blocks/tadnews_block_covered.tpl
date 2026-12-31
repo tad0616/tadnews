@@ -26,7 +26,7 @@
                 <{assign var="i" value=$smarty.foreach.nn.iteration%10}>
                 <div class="col-sm-<{$block.num}>" style="margin-bottom:16px;">
                     <a href="<{$xoops_url}>/modules/tadnews/index.php?nsn=<{$news.nsn}>">
-                        <div style="height:150px;overflow:hidden;border:1px solid gray;background-image: url('<{if $news.image_big|default:false}><{$news.image_big}><{else}><{$block.demo_path}>/demo<{$i|default:''}>.jpg<{/if}>'); background-size: cover;background-position: center center; color: transparent;"><{$news.news_title}>
+                        <div style="height:<{$block.height}>;overflow:hidden;border:1px solid gray;background-image: url('<{if $news.image_big|default:false}><{$news.image_big}><{else}><{$block.demo_path}>/demo<{$i|default:''}>.jpg<{/if}>'); background-size: cover;background-position: center center; color: transparent;"><{$news.news_title}>
                         </div>
                     </a>
                     <h5 class="my">
